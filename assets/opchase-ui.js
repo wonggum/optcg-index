@@ -253,6 +253,8 @@ function info(){try{var p=location.pathname.replace(/\/index\.html$/i,'/'),m;
  m=p.match(/\/sets\/([a-z0-9-]{2,26})\/$/i);
  if(m&&KEY_RE.test(m[1].toLowerCase())){var t=m[1].toLowerCase();return{k:'set',pk:'sets/'+t+'/',mk:t}}
  if(/\/sets\/$/i.test(p))return{k:'setidx'};
+ if(/\/characters\/[a-z0-9-]{2,40}\/$/i.test(p))return{k:'char'};
+
 return null}catch(_){return null}}
 function aOk(t){if(typeof window.OPC_AOK!=='function')return false;try{return !!window.OPC_AOK(t)}catch(_){return false}}
 function verOf(eid){var m=ENTRY_RE.exec(eid);if(!m)return 0;if(m[4]!==undefined)return parseInt(m[4],10);return m[3]===undefined?1:(parseInt(m[3],10)+1)}
@@ -419,6 +421,35 @@ function applyChase(C){
  else rmSel(sec,'['+SMARK+']');
  [].forEach.call(document.querySelectorAll('['+MARK+']'),function(x){if(!sec.contains(x)&&x.parentNode)x.parentNode.removeChild(x)});
  syncFoot()}
+function applyChar(m){
+ var nodes=[].slice.call(document.querySelectorAll('[data-ch1-img]')),maps={},MARK='data-opc-cardimg',SMARK='data-opc-cardimg-src';
+ function t200(src){var i=src.lastIndexOf('/');if(i<0)return null;return src.slice(0,i)+'/t200'+src.slice(i)}
+ function put(el,rec,thumb){
+  var wrap=document.createElement('div');wrap.setAttribute(MARK,'1');wrap.setAttribute('data-opc-entry',rec.entry_id);
+  var use=rec;if(thumb){var t=t200(rec.src);if(!t)return;use={entry_id:rec.entry_id,src:t,card:rec.card,w:200,h:279,alt:rec.alt,sha256:rec.sha256}}
+  var img=mkImg(use,wrap,'');if(thumb){img.style.width='44px';img.style.height='auto'}else{img.style.width='100%';img.style.height='100%';img.style.objectFit='contain'}
+  wrap.appendChild(img);el.insertBefore(wrap,el.firstChild)}
+ function credit(sec,afterSel){
+  if(sec.querySelector('['+SMARK+']'))return;
+  if(!sec.querySelector('['+MARK+']'))return;
+  var p=document.createElement('p');p.className='sm';p.setAttribute(SMARK,'1');p.textContent='Card images \u00a9 Bandai Namco, shown for identification only.';
+  var tip=sec.querySelector(afterSel);if(tip&&tip.parentNode)tip.parentNode.insertBefore(p,tip.nextSibling);else sec.appendChild(p)}
+ var jobs=nodes.map(function(el){
+  var raw=el.getAttribute('data-ch1-img')||'',parts=raw.split('|');if(parts.length!==2)return Promise.resolve();
+  var CODE=parts[0],aid=parts[1];if(!/^(?:OP|EB|ST|PRB)[0-9]{2}-[0-9]{3}$/.test(CODE))return Promise.resolve();
+  var key=CODE.split('-')[0].toLowerCase();if(m.sets.indexOf(key)<0)return Promise.resolve();
+  var thumb=el.classList.contains('ch1-th');
+  var load=maps[key]||(maps[key]=rd(BASE+'assets/cardimg/map/'+key+'.json'));
+  return load.then(function(d){if(!isObj(d)||!isObj(d.card))return;var P=d.card['card/'+CODE.toLowerCase()+'/'];if(!isObj(P))return;
+   var e=P[aid],rec=baseRec(e);if(!rec||rec.card!==CODE)return;
+   var cnt={},k;for(k in P){if(own(P,k)&&isObj(P[k])&&typeof P[k].entry_id==='string')cnt[P[k].entry_id]=(cnt[P[k].entry_id]||0)+1}
+   if(cnt[rec.entry_id]!==1)return;
+   if(!(aid==='p-'+CODE||aid.indexOf('p-'+CODE+'_')===0))return;
+   if(el.querySelector('['+MARK+']'))return;put(el,rec,thumb)})});
+ return Promise.all(jobs).then(function(){
+  var chase=document.getElementById('top-chase');if(chase){var g=chase.querySelector('.ch1-grid:not([hidden])')||chase.querySelector('.ch1-grid');credit(chase,'.ch1-grid:not([hidden]), .ch1-grid')}
+  var shop=document.getElementById('shop-ebay');if(shop)credit(shop,'ol.ch1-rows');
+  syncFoot()})}
 var SI_SRC='Card images \u00a9 Bandai Namco, shown for identification only.',SI_MC={};
 function siMap(k){if(!own(SI_MC,k))SI_MC[k]=rd(BASE+'assets/cardimg/map/'+k+'.json').then(function(d){return isObj(d)&&d.v===3&&d.key===k&&isObj(d.card)&&isObj(d.chase)?d:null});return SI_MC[k]}
 function siCnt(o){var c={},k;for(k in o){if(own(o,k)&&isObj(o[k])&&typeof o[k].entry_id==='string')c[o[k].entry_id]=(c[o[k].entry_id]||0)+1}return c}
@@ -448,6 +479,7 @@ function pass(){var I=info();
  return rd(BASE+'assets/opchase-cardimg.json').then(function(m){
   var on=!!(isObj(m)&&m.on===true&&m.v===3&&Array.isArray(m.sets)&&isObj(m.ph));
   if(I.k==='setidx'){if(!on){rmAll();return}return applySetIdx(m)}
+  if(I.k==='char'){if(!on){rmAll();return}return applyChar(m)}
   if(!on||m.sets.indexOf(I.mk)<0||!KEY_RE.test(I.mk)){rmAll();return}
   return rd(BASE+'assets/cardimg/map/'+I.mk+'.json').then(function(d){
    if(!isObj(d)||d.v!==3||d.key!==I.mk||!isObj(d.card)||!isObj(d.chase)){rmAll();return}
