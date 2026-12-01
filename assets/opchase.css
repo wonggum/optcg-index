@@ -1934,9 +1934,9 @@ main.si1 .si1-sec,main.si1 .si1-faqsec{margin-top:var(--sp-8)}
 .ch1 .ch1-go{color:var(--accent-text);font-size:var(--fs-12);font-weight:600}
 /* shop rows — neutralize global .pcard-ebay{order:-1} (B2) */
 .ch1 .ch1-shop .ch1-rows{list-style:none;margin:var(--sp-3) 0;padding:0}
-.ch1 .ch1-shop .ch1-rows > li{min-height:72px;display:grid;grid-template-columns:44px minmax(0, 1fr) auto auto;column-gap:var(--sp-4);align-items:center;border-bottom:1px solid var(--border)}
-.ch1 .ch1-shop .ch1-th{width:44px;min-height:1px}
-.ch1 .ch1-shop .ch1-th img{display:block;width:44px;height:auto}
+.ch1 .ch1-shop .ch1-rows > li{min-height:72px;display:grid;grid-template-columns:88px minmax(0, 1fr) auto auto;column-gap:var(--sp-4);align-items:center;border-bottom:1px solid var(--border)}
+.ch1 .ch1-shop .ch1-th{width:88px;min-height:1px}
+.ch1 .ch1-shop .ch1-th img{display:block;width:88px;height:auto}
 .ch1 .ch1-shop .ch1-vt{min-width:0}
 .ch1 .ch1-shop .ch1-vn{color:var(--text);font-size:var(--fs-16);font-weight:650;text-decoration:none}
 .ch1 .ch1-shop .ch1-live{padding:2px var(--sp-2);border-radius:var(--r-pill);background:var(--accent-bg-2);color:var(--accent-text);font-size:var(--fs-12);font-weight:650;text-decoration:none;white-space:nowrap}
@@ -1970,9 +1970,10 @@ main.si1 .si1-sec,main.si1 .si1-faqsec{margin-top:var(--sp-8)}
   .ch1 .ch1-grid{gap:var(--sp-3);grid-template-columns:repeat(2, minmax(0, 1fr))}
   .ch1 .ch1-shop .ch1-rows > li{
     margin:0 0 var(--sp-3);padding:var(--sp-3);border:1px solid var(--border);border-bottom:none;border-radius:var(--r-lg);
-    grid-template-columns:44px minmax(0, 1fr);grid-template-areas:"th vt" "live live" "btn btn";row-gap:var(--sp-2);
+    grid-template-columns:72px minmax(0, 1fr);grid-template-areas:"th vt" "live live" "btn btn";row-gap:var(--sp-2);
   }
-  .ch1 .ch1-shop .ch1-th{grid-area:th}
+  .ch1 .ch1-shop .ch1-th{grid-area:th;width:72px}
+  .ch1 .ch1-shop .ch1-th img{display:block;width:72px;height:auto}
   .ch1 .ch1-shop .ch1-vt{grid-area:vt}
   .ch1 .ch1-shop .ch1-live{grid-area:live;min-height:44px;display:inline-flex;align-items:center}
   .ch1 .ch1-shop .ch1-rows .pcard-ebay,
