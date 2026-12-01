@@ -254,7 +254,7 @@ function info(){try{var p=location.pathname.replace(/\/index\.html$/i,'/'),m;
  if(m&&(m[1].toLowerCase()==='p'||KEY_RE.test(m[1].toLowerCase()))){var t=m[1].toLowerCase();return{k:'set',pk:'sets/'+t+'/',mk:t}}
  if(/\/sets\/$/i.test(p))return{k:'setidx'};
  if(/\/characters\/[a-z0-9-]{2,40}\/$/i.test(p))return{k:'char'};
-
+ if(/\/characters\/$/i.test(p))return{k:'charidx'};
 return null}catch(_){return null}}
 function aOk(t){if(typeof window.OPC_AOK!=='function')return false;try{return !!window.OPC_AOK(t)}catch(_){return false}}
 function verOf(eid){var m=ENTRY_RE.exec(eid);if(!m)return 0;if(m[4]!==undefined)return parseInt(m[4],10);return m[3]===undefined?1:(parseInt(m[3],10)+1)}
@@ -476,12 +476,62 @@ function applySetIdx(m){var figs=document.querySelectorAll('main.si1 .si1-fig[da
     var img=mkImg(R[i],w,fig.classList.contains('si1-mini')?'':'');if(eager)img.setAttribute('loading','eager');
     img.addEventListener('error',function(){put(i+1)});w.appendChild(img);fig.insertBefore(w,fig.firstChild)}
    if(!fig.hasAttribute('data-si1-fail'))put(0)})})).then(siSrc)}
+
+var CI_SRC='Card images \u00a9 Bandai Namco, shown for identification only.';
+function applyHomeCharactersLazy(){/* S3 inert hook: no cover markup on home yet → zero visible change */return}
+function applyCharIdx(m){
+ applyHomeCharactersLazy();
+ var figs=[].slice.call(document.querySelectorAll('.ci1-fig[data-ci1-cands]'));
+ if(!figs.length){rmSel(document,'.ci1-src['+SMARK+']');syncFoot();return Promise.resolve()}
+ var maps={},pairsP=null;
+ function loadPairs(){return pairsP||(pairsP=rd(BASE+'assets/cardimg/tcgp_match.json').then(function(t){return (isObj(t)&&t.v===1&&isObj(t.pairs))?t.pairs:{}}))}
+ function t200(src){var i=src.lastIndexOf('/');if(i<0)return null;return src.slice(0,i)+'/t200'+src.slice(i)}
+ function tryOne(fig,list,i,pr){
+  if(i>=list.length){var w0=fig.querySelector('['+MARK+']');if(w0)fig.removeChild(w0);return Promise.resolve(null)}
+  var raw=list[i],parts=raw.split('|');if(parts.length!==2)return tryOne(fig,list,i+1,pr);
+  var CODE=parts[0],aid=parts[1];
+  if(!/^(?:(?:OP|EB|ST|PRB)[0-9]{2}|P)-[0-9]{3}$/.test(CODE))return tryOne(fig,list,i+1,pr);
+  var key=CODE.split('-')[0].toLowerCase();if(m.sets.indexOf(key)<0)return tryOne(fig,list,i+1,pr);
+  var thumb=!!fig.closest('#ci1-all');
+  var load=maps[key]||(maps[key]=rd(BASE+'assets/cardimg/map/'+key+'.json'));
+  return Promise.all([load,Promise.resolve(pr)]).then(function(arr){
+   var d=arr[0],pr=arr[1];if(!isObj(d)||!isObj(d.card))return tryOne(fig,list,i+1,pr);
+   var P=d.card['card/'+CODE.toLowerCase()+'/'];if(!isObj(P))return tryOne(fig,list,i+1,pr);
+   var cnt={},k;for(k in P){if(own(P,k)&&isObj(P[k])&&typeof P[k].entry_id==='string')cnt[P[k].entry_id]=(cnt[P[k].entry_id]||0)+1}
+   var rec=baseRec(P[aid]);
+   if(rec&&rec.card===CODE&&cnt[rec.entry_id]===1&&(aid==='p-'+CODE||aid.indexOf('p-'+CODE+'_')===0)){/* ok */}
+   else if(aid.indexOf('p-'+CODE+'_tcgp')===0&&/^p-(?:(?:OP|EB|ST|PRB)[0-9]{2}|P)-[0-9]{3}_tcgp[0-9]+$/.test(aid)&&isObj(pr)&&typeof pr[aid]==='string'){rec=baseRec(P[pr[aid]]);if(!rec||rec.card!==CODE||cnt[rec.entry_id]!==1)return tryOne(fig,list,i+1,pr)}
+   else return tryOne(fig,list,i+1,pr);
+   var use=rec;
+   if(thumb){var t=t200(rec.src);if(!t)return tryOne(fig,list,i+1,pr);use={entry_id:rec.entry_id,src:t,card:rec.card,w:200,h:279,alt:rec.alt,sha256:rec.sha256}}
+   var w=fig.querySelector('['+MARK+']');
+   if(w&&w.getAttribute('data-opc-entry')===use.entry_id&&w.getAttribute('data-ci1-i')===String(i)&&w.getAttribute('data-ci1-thumb')===(thumb?'1':'0'))return use;
+   if(w)fig.removeChild(w);
+   w=document.createElement('div');w.setAttribute(MARK,'1');w.setAttribute('data-opc-entry',use.entry_id);w.setAttribute('data-ci1-i',String(i));w.setAttribute('data-ci1-thumb',thumb?'1':'0');
+   var img=mkImg(use,w,'');img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';
+   img.addEventListener('error',function(){if(w.parentNode)w.parentNode.removeChild(w);tryOne(fig,list,i+1,pr).then(ciSrc)});
+   w.appendChild(img);fig.insertBefore(w,fig.firstChild);return use
+  })
+ }
+ function ciSrc(){
+  var any=!!document.querySelector('.ci1-c ['+MARK+']'),s=document.querySelectorAll('.ci1-src['+SMARK+']'),faq=document.getElementById('ci1-faq');
+  if(any&&faq){if(!(s.length===1&&s[0].nextElementSibling===faq&&s[0].textContent===CI_SRC)){rmSel(document,'.ci1-src['+SMARK+']');var p=document.createElement('p');p.className='sm ci1-src';p.setAttribute(SMARK,'1');p.textContent=CI_SRC;faq.parentNode.insertBefore(p,faq)}}
+  else rmSel(document,'.ci1-src['+SMARK+']');syncFoot()
+ }
+ return loadPairs().then(function(pr){
+  return Promise.all(figs.map(function(fig){
+   var list=(fig.getAttribute('data-ci1-cands')||'').split(';').filter(Boolean);
+   return tryOne(fig,list,0,pr)
+  })).then(function(){ciSrc()})
+ })
+}
 function pass(){var I=info();
  if(!I){rmAll();return Promise.resolve()}
  return rd(BASE+'assets/opchase-cardimg.json').then(function(m){
   var on=!!(isObj(m)&&m.on===true&&m.v===3&&Array.isArray(m.sets)&&isObj(m.ph));
   if(I.k==='setidx'){if(!on){rmAll();return}return applySetIdx(m)}
   if(I.k==='char'){if(!on){rmAll();return}return applyChar(m)}
+  if(I.k==='charidx'){if(!on){rmAll();return}return applyCharIdx(m)}
   if(!on||m.sets.indexOf(I.mk)<0||!(I.mk==='p'||KEY_RE.test(I.mk))){rmAll();return}
   return rd(BASE+'assets/cardimg/map/'+I.mk+'.json').then(function(d){
    if(!isObj(d)||d.v!==3||d.key!==I.mk||!isObj(d.card)||!isObj(d.chase)){rmAll();return}
