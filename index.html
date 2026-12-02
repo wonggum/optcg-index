@@ -667,9 +667,96 @@
 <div class="dbs" data-input="q" data-root="" data-limit="12" data-all="sets/?q=" hidden></div>
 </section>
 <!-- OPC:home-characters:start -->
+<style data-opc-hc-s4>
+#home-characters.hp2-browse.hc-pending a.hp2-chip.hp2-chip--hc,#home-characters.hp2-browse.hc-on a.hp2-chip.hp2-chip--hc{flex-direction:column;align-items:stretch;justify-content:flex-start;height:auto;min-height:var(--op-tap);gap:var(--op-s2);padding:var(--op-s3);white-space:normal;width:226px;max-width:100%;box-sizing:border-box;border-radius:var(--op-r-md)}
+#home-characters.hp2-browse .hp2-fig{display:none;width:100%;aspect-ratio:200/279;border-radius:var(--op-r-md);background:var(--op-surface-2);overflow:hidden;flex:none}
+#home-characters.hp2-browse.hc-pending .hp2-fig,#home-characters.hp2-browse.hc-on .hp2-fig{display:block}
+#home-characters.hp2-browse a.hp2-chip.hc-noimg .hp2-fig{display:none}
+#home-characters.hp2-browse .hp2-fig img{display:block;width:100%;height:100%;object-fit:contain}
+#home-characters.hp2-browse.hc-pending .hp2-chip-txt,#home-characters.hp2-browse.hc-on .hp2-chip-txt{display:inline-flex;align-items:center;justify-content:space-between;gap:var(--op-s2);width:100%;font:600 16px/1.2 var(--op-font)}
+#home-characters.hp2-browse .hp2-src-slot{display:none;margin:var(--op-s3) 0 0;min-height:calc(12px * 1.4);font:12px/1.4 var(--op-font);color:var(--op-text-2)}
+#home-characters.hp2-browse.hc-pending .hp2-src-slot,#home-characters.hp2-browse.hc-on .hp2-src-slot{display:block}
+#home-characters.hp2-browse .hp2-src{margin:0;font:inherit;color:inherit}
+@media (max-width:760px){
+ #home-characters.hp2-browse.hc-pending a.hp2-chip.hp2-chip--hc,#home-characters.hp2-browse.hc-on a.hp2-chip.hp2-chip--hc{width:100%;padding:var(--op-s2)}
+ #home-characters.hp2-browse .hp2-fig{max-width:200px;margin:0 auto}
+ #home-characters.hp2-browse.hc-pending .hp2-chip-txt,#home-characters.hp2-browse.hc-on .hp2-chip-txt{font-size:14px}
+}
+</style>
 <section class="hp2-browse" id="home-characters" aria-labelledby="hp2-bt">
+<script>(function(s){var r=s&&s.parentElement;if(r)r.classList.add('hc-pending');})(document.currentScript);</script>
 <div class="hp2-bh"><div><p class="hp2-kick">Browse by character</p><h2 class="hp2-bt" id="hp2-bt">Pick a character</h2><p class="hp2-bs">Every English printing of your favorite character, with PSA 10 versions and live eBay listings.</p></div><a class="hp2-ball" href="characters/">All 54 characters →</a></div>
-<ul class="hp2-chips" id="characters"><li><a class="hp2-chip" href="characters/monkey-d-luffy/" aria-label="Monkey D. Luffy, 304 versions">Luffy <span class="hp2-vc" aria-hidden="true">304</span></a></li><li><a class="hp2-chip" href="characters/nami/" aria-label="Nami, 104 versions">Nami <span class="hp2-vc" aria-hidden="true">104</span></a></li><li><a class="hp2-chip" href="characters/roronoa-zoro/" aria-label="Roronoa Zoro, 127 versions">Zoro <span class="hp2-vc" aria-hidden="true">127</span></a></li><li><a class="hp2-chip" href="characters/portgas-d-ace/" aria-label="Portgas D. Ace, 91 versions">Ace <span class="hp2-vc" aria-hidden="true">91</span></a></li><li><a class="hp2-chip" href="characters/boa-hancock/" aria-label="Boa Hancock, 56 versions">Hancock <span class="hp2-vc" aria-hidden="true">56</span></a></li><li><a class="hp2-chip" href="characters/tony-tony-chopper/" aria-label="Tony Tony Chopper, 99 versions">Chopper <span class="hp2-vc" aria-hidden="true">99</span></a></li><li><a class="hp2-chip" href="characters/shanks/" aria-label="Shanks, 69 versions">Shanks <span class="hp2-vc" aria-hidden="true">69</span></a></li><li><a class="hp2-chip" href="characters/sabo/" aria-label="Sabo, 75 versions">Sabo <span class="hp2-vc" aria-hidden="true">75</span></a></li><li><a class="hp2-chip" href="characters/trafalgar-law/" aria-label="Trafalgar Law, 124 versions">Law <span class="hp2-vc" aria-hidden="true">124</span></a></li><li><a class="hp2-chip" href="characters/marshall-d-teach/" aria-label="Marshall D. Teach, 44 versions">Blackbeard <span class="hp2-vc" aria-hidden="true">44</span></a></li><li><a class="hp2-chip" href="characters/yamato/" aria-label="Yamato, 54 versions">Yamato <span class="hp2-vc" aria-hidden="true">54</span></a></li><li><a class="hp2-chip" href="characters/enel/" aria-label="Enel, 20 versions">Enel <span class="hp2-vc" aria-hidden="true">20</span></a></li><li><a class="hp2-chip" href="characters/borsalino/" aria-label="Borsalino, 18 versions">Borsalino <span class="hp2-vc" aria-hidden="true">18</span></a></li><li><a class="hp2-chip" href="characters/nico-robin/" aria-label="Nico Robin, 74 versions">Robin <span class="hp2-vc" aria-hidden="true">74</span></a></li><li><a class="hp2-chip" href="characters/jewelry-bonney/" aria-label="Jewelry Bonney, 64 versions">Bonney <span class="hp2-vc" aria-hidden="true">64</span></a></li><li><a class="hp2-chip" href="characters/koby/" aria-label="Koby, 40 versions">Koby <span class="hp2-vc" aria-hidden="true">40</span></a></li><li><a class="hp2-chip" href="characters/rebecca/" aria-label="Rebecca, 22 versions">Rebecca <span class="hp2-vc" aria-hidden="true">22</span></a></li><li><a class="hp2-chip" href="characters/gol-d-roger/" aria-label="Gol D. Roger, 11 versions">Roger <span class="hp2-vc" aria-hidden="true">11</span></a></li><li><a class="hp2-chip" href="characters/sanji/" aria-label="Sanji, 112 versions">Sanji <span class="hp2-vc" aria-hidden="true">112</span></a></li><li><a class="hp2-chip" href="characters/buggy/" aria-label="Buggy, 58 versions">Buggy <span class="hp2-vc" aria-hidden="true">58</span></a></li><li><a class="hp2-chip" href="characters/charlotte-katakuri/" aria-label="Charlotte Katakuri, 28 versions">Katakuri <span class="hp2-vc" aria-hidden="true">28</span></a></li><li><a class="hp2-chip" href="characters/eustass-captain-kid/" aria-label="Eustass &quot;Captain&quot; Kid, 51 versions">Kid <span class="hp2-vc" aria-hidden="true">51</span></a></li><li class="hp2-li-all"><a class="hp2-chip hp2-chip-all" href="characters/" aria-label="All 54 characters"><span>All 54<span class="hp2-m"> characters</span> →</span></a></li></ul>
+<ul class="hp2-chips" id="characters"><li><a class="hp2-chip hp2-chip--hc" href="characters/monkey-d-luffy/" aria-label="Monkey D. Luffy, 304 versions" data-hc-entry="OP13-118_p3" data-hc-src="assets/cardimg/op13/t200/OP13-118_p3.webp" data-hc-alt="Monkey.D.Luffy OP13-118 Version 4 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Luffy <span class="hp2-vc" aria-hidden="true">304</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/nami/" aria-label="Nami, 104 versions" data-hc-entry="OP01-016_p8" data-hc-src="assets/cardimg/op01/t200/OP01-016_p8.webp" data-hc-alt="Nami OP01-016 Version 9 (R) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Nami <span class="hp2-vc" aria-hidden="true">104</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/roronoa-zoro/" aria-label="Roronoa Zoro, 127 versions" data-hc-entry="OP06-118_p2" data-hc-src="assets/cardimg/op06/t200/OP06-118_p2.webp" data-hc-alt="Roronoa Zoro OP06-118 Version 3 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Zoro <span class="hp2-vc" aria-hidden="true">127</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/portgas-d-ace/" aria-label="Portgas D. Ace, 92 versions" data-hc-entry="OP13-119_p3" data-hc-src="assets/cardimg/op13/t200/OP13-119_p3.webp" data-hc-alt="Portgas.D.Ace OP13-119 Version 4 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Ace <span class="hp2-vc" aria-hidden="true">92</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/boa-hancock/" aria-label="Boa Hancock, 56 versions" data-hc-entry="OP07-051_p2" data-hc-src="assets/cardimg/op07/t200/OP07-051_p2.webp" data-hc-alt="Boa Hancock OP07-051 Version 3 (SR) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Hancock <span class="hp2-vc" aria-hidden="true">56</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/tony-tony-chopper/" aria-label="Tony Tony Chopper, 99 versions" data-hc-entry="EB01-006_p2" data-hc-src="assets/cardimg/eb01/t200/EB01-006_p2.webp" data-hc-alt="Tony Tony.Chopper EB01-006 Version 3 (SR) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Chopper <span class="hp2-vc" aria-hidden="true">99</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/shanks/" aria-label="Shanks, 69 versions" data-hc-entry="OP01-120_p2" data-hc-src="assets/cardimg/op01/t200/OP01-120_p2.webp" data-hc-alt="Shanks OP01-120 Version 3 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Shanks <span class="hp2-vc" aria-hidden="true">69</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/sabo/" aria-label="Sabo, 76 versions" data-hc-entry="OP13-120_p3" data-hc-src="assets/cardimg/op13/t200/OP13-120_p3.webp" data-hc-alt="Sabo OP13-120 Version 4 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Sabo <span class="hp2-vc" aria-hidden="true">76</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/trafalgar-law/" aria-label="Trafalgar Law, 124 versions" data-hc-entry="OP05-069_p2" data-hc-src="assets/cardimg/op05/t200/OP05-069_p2.webp" data-hc-alt="Trafalgar Law OP05-069 Version 3 (SR) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Law <span class="hp2-vc" aria-hidden="true">124</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/marshall-d-teach/" aria-label="Marshall D. Teach, 44 versions" data-hc-entry="OP09-093_p5" data-hc-src="assets/cardimg/op09/t200/OP09-093_p5.webp" data-hc-alt="Marshall.D.Teach OP09-093 Version 6 (SP CARD) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Blackbeard <span class="hp2-vc" aria-hidden="true">44</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/yamato/" aria-label="Yamato, 54 versions" data-hc-entry="OP01-121_p2" data-hc-src="assets/cardimg/op01/t200/OP01-121_p2.webp" data-hc-alt="Yamato OP01-121 Version 3 (SP CARD) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Yamato <span class="hp2-vc" aria-hidden="true">54</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/enel/" aria-label="Enel, 20 versions" data-hc-entry="OP15-118_p2" data-hc-src="assets/cardimg/op15/t200/OP15-118_p2.webp" data-hc-alt="Enel OP15-118 Version 3 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Enel <span class="hp2-vc" aria-hidden="true">20</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/borsalino/" aria-label="Borsalino, 18 versions" data-hc-entry="OP16-073_p2" data-hc-src="assets/cardimg/op16/t200/OP16-073_p2.webp" data-hc-alt="Borsalino OP16-073 Version 3 (R) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Borsalino <span class="hp2-vc" aria-hidden="true">18</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/nico-robin/" aria-label="Nico Robin, 75 versions" data-hc-entry="EB03-055_p2" data-hc-src="assets/cardimg/eb03/t200/EB03-055_p2.webp" data-hc-alt="Nico Robin EB03-055 Version 3 (SP CARD) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Robin <span class="hp2-vc" aria-hidden="true">75</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/jewelry-bonney/" aria-label="Jewelry Bonney, 64 versions" data-hc-entry="OP12-118_p2" data-hc-src="assets/cardimg/op12/t200/OP12-118_p2.webp" data-hc-alt="Jewelry Bonney OP12-118 Version 3 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Bonney <span class="hp2-vc" aria-hidden="true">64</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/koby/" aria-label="Koby, 40 versions" data-hc-entry="EB04-044_p2" data-hc-src="assets/cardimg/eb04/t200/EB04-044_p2.webp" data-hc-alt="Koby EB04-044 Version 3 (SR) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Koby <span class="hp2-vc" aria-hidden="true">40</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/rebecca/" aria-label="Rebecca, 22 versions" data-hc-entry="OP05-091_p2" data-hc-src="assets/cardimg/op05/t200/OP05-091_p2.webp" data-hc-alt="Rebecca OP05-091 Version 3 (SP CARD) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Rebecca <span class="hp2-vc" aria-hidden="true">22</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/gol-d-roger/" aria-label="Gol D. Roger, 11 versions" data-hc-entry="OP09-118_p2" data-hc-src="assets/cardimg/op09/t200/OP09-118_p2.webp" data-hc-alt="Gol.D.Roger OP09-118 Version 3 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Roger <span class="hp2-vc" aria-hidden="true">11</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/sanji/" aria-label="Sanji, 112 versions" data-hc-entry="OP06-119_p3" data-hc-src="assets/cardimg/op06/t200/OP06-119_p3.webp" data-hc-alt="Sanji OP06-119 Version 4 (SEC) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Sanji <span class="hp2-vc" aria-hidden="true">112</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/buggy/" aria-label="Buggy, 58 versions" data-hc-entry="OP09-051_p4" data-hc-src="assets/cardimg/op09/t200/OP09-051_p4.webp" data-hc-alt="Buggy OP09-051 Version 5 (SP CARD) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Buggy <span class="hp2-vc" aria-hidden="true">58</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/charlotte-katakuri/" aria-label="Charlotte Katakuri, 28 versions" data-hc-entry="OP11-067_p3" data-hc-src="assets/cardimg/op11/t200/OP11-067_p3.webp" data-hc-alt="Charlotte Katakuri OP11-067 Version 4 (SP CARD) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Katakuri <span class="hp2-vc" aria-hidden="true">28</span></span></a></li><li><a class="hp2-chip hp2-chip--hc" href="characters/eustass-captain-kid/" aria-label="Eustass &quot;Captain&quot; Kid, 51 versions" data-hc-entry="OP05-074_p2" data-hc-src="assets/cardimg/op05/t200/OP05-074_p2.webp" data-hc-alt="Eustass&quot;Captain&quot;Kid OP05-074 Version 3 (SR) official card image"><span class="hp2-fig" aria-hidden="true"></span><span class="hp2-chip-txt">Kid <span class="hp2-vc" aria-hidden="true">51</span></span></a></li><li class="hp2-li-all"><a class="hp2-chip hp2-chip-all" href="characters/" aria-label="All 54 characters"><span>All 54<span class="hp2-m"> characters</span> →</span></a></li></ul>
+<div class="hp2-src-slot"></div>
+<script>
+(function(){
+var root=document.getElementById('home-characters');
+if(!root)return;
+root.classList.add('hc-pending');
+var timer=null, inflight=false;
+var SRC_TXT='Card images © Bandai Namco, shown for identification only.';
+function okManifest(m){return !!(m&&m.on===true&&m.v===3&&Array.isArray(m.sets)&&m.ph&&typeof m.ph==='object')}
+function chips(){return [].slice.call(root.querySelectorAll('a.hp2-chip[data-hc-src]'))}
+function visible(a){return !!(a&&a.offsetParent!==null)}
+function clearImgs(){
+  [].slice.call(root.querySelectorAll('.hp2-fig img')).forEach(function(img){img.remove()});
+  chips().forEach(function(a){a.classList.remove('hc-noimg')});
+}
+function removeSrc(){
+  [].slice.call(root.querySelectorAll('.hp2-src')).forEach(function(n){n.remove()});
+}
+function removeSlotsVisual(){root.classList.remove('hc-on');root.classList.remove('hc-pending');removeSrc();chips().forEach(function(a){a.classList.remove('hc-noimg')})}
+function ensureSrc(){
+  var slot=root.querySelector('.hp2-src-slot');
+  var has=!!root.querySelector('.hp2-fig img');
+  var p=root.querySelector('.hp2-src');
+  if(has){
+    if(!p && slot){ p=document.createElement('p'); p.className='hp2-src sm'; p.textContent=SRC_TXT; slot.appendChild(p); }
+  } else if(p){ p.remove(); }
+}
+function onImgError(img,a){
+  if(img.parentNode) img.parentNode.removeChild(img);
+  if(a) a.classList.add('hc-noimg');
+  ensureSrc();
+}
+function paintOn(){
+  root.classList.add('hc-on'); root.classList.remove('hc-pending');
+  chips().forEach(function(a){
+    if(!visible(a)) return;
+    var fig=a.querySelector('.hp2-fig'); if(!fig) return;
+    if(fig.querySelector('img')) return;
+    a.classList.remove('hc-noimg');
+    var img=document.createElement('img');
+    img.loading='lazy'; img.decoding='async'; img.width=200; img.height=279;
+    img.alt=a.getAttribute('data-hc-alt')||'';
+    img.src=a.getAttribute('data-hc-src');
+    img.addEventListener('error',function(){ onImgError(img,a); });
+    fig.appendChild(img);
+  });
+  chips().forEach(function(a){
+    if(visible(a)) return;
+    var fig=a.querySelector('.hp2-fig'); if(!fig) return;
+    [].slice.call(fig.querySelectorAll('img')).forEach(function(img){img.remove()});
+  });
+  ensureSrc();
+}
+function paintOff(){ clearImgs(); removeSlotsVisual(); }
+function apply(m){ if(okManifest(m)) paintOn(); else paintOff(); }
+function pull(){
+  if(inflight) return;
+  if(document.visibilityState!=='visible') return;
+  inflight=true;
+  fetch('assets/opchase-cardimg.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(m){apply(m)}).catch(function(){paintOff()}).then(function(){inflight=false});
+}
+function arm(){
+  if(timer) clearInterval(timer);
+  timer=setInterval(function(){ if(document.visibilityState==='visible') pull(); },60000);
+}
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pull(); });
+window.addEventListener('resize',function(){ if(root.classList.contains('hc-on')) paintOn(); });
+pull(); arm();
+})();
+</script>
 </section>
 <!-- OPC:home-characters:end -->
 <div id="home-lag-host" class="home-lag-host" role="status"><span class="v4s" data-sfb="1" data-kind="lag-anchor" aria-hidden="true"></span></div>
