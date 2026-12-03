@@ -31,6 +31,14 @@
     var t = Date.parse(s);
     return isNaN(t) ? null : new Date(t);
   }
+  function pickCheckedAt(data, now) {
+    var fa = parseIso(data.fetched_at);
+    if (!fa) return null;
+    var aa = parseIso(data.auc_fetched_at);
+    if (!aa) return fa;
+    if (aa.getTime() - now.getTime() > 5 * 60 * 1000) return fa;
+    return aa.getTime() > fa.getTime() ? aa : fa;
+  }
   function partsInTz(d, tz) {
     var f = new Intl.DateTimeFormat('en-US', {
       timeZone: tz,
@@ -162,7 +170,7 @@
       empty.zero = 'No checked PSA 10 auctions end between 5 and 9 PM Pacific tonight.';
       return empty;
     }
-    var fetchedAt = parseIso(data.fetched_at);
+    var fetchedAt = pickCheckedAt(data, now);
     var wStart = parseIso(data.window.start);
     var g = groupAuctions(data.auctions, now, wStart);
     var age = now.getTime() - fetchedAt.getTime();

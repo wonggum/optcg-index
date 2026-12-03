@@ -760,6 +760,359 @@ pull(); arm();
 </section>
 <!-- OPC:home-characters:end -->
 <div id="home-lag-host" class="home-lag-host" role="status"><span class="v4s" data-sfb="1" data-kind="lag-anchor" aria-hidden="true"></span></div>
+<!-- OPC:home-tonight:start -->
+<style data-opc-ht-t4>
+#home-tonight.ht-band{margin:var(--op-s10) 0 0;padding:0;border:0;box-sizing:border-box}
+#home-tonight .ht-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--op-s3);margin:0 0 var(--op-s3)}
+#home-tonight .ht-kick{margin:0 0 var(--op-s2);font:var(--op-label);letter-spacing:var(--op-label-ls);text-transform:uppercase;color:var(--op-gold-text)}
+#home-tonight .ht-hd h2{margin:0;font:var(--op-h2);letter-spacing:var(--op-h2-ls);color:var(--op-text)}
+#home-tonight .ht-pill{display:none;font:600 13px/1 var(--op-font);color:var(--op-gold-text);white-space:nowrap}
+#home-tonight[data-ht="in"]{padding:var(--op-s5) var(--op-s5) var(--op-s4);border:1px solid var(--op-gold-icon);border-radius:var(--op-r-xl);background:var(--op-tint-bg)}
+#home-tonight[data-ht="in"] .ht-pill{display:inline}
+#home-tonight[data-ht="in"] .ht-hd h2{font:var(--op-h2)}
+#home-tonight .ht-when{margin:0 0 var(--op-s2);font:var(--op-body);color:var(--op-text-2);min-height:1.4em}
+#home-tonight .ht-note{margin:0 0 var(--op-s3);font:var(--op-body);color:var(--op-text);min-height:1.4em}
+#home-tonight[data-ht="out"] .ht-note{min-height:2.8em}
+/* IN reserve (scheme A): name/version single-line ellipsis; note 2-line clamp; fixed px pins — measure_width_scan_t4r3.py */
+#home-tonight[data-ht="in"] .ht-note{min-height:60px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#home-tonight .ht-rows{list-style:none;margin:0 0 var(--op-s4);padding:0}
+#home-tonight[data-ht="in"] .ht-rows{min-height:188px}
+#home-tonight .ht-rows li{margin:0}
+#home-tonight .ht-row{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--op-s3);min-height:44px;padding:8px 0;color:inherit;text-decoration:none;box-sizing:border-box}
+#home-tonight .ht-row:focus-visible{outline:2px solid var(--op-text);outline-offset:2px}
+#home-tonight .ht-row-main{min-width:0;flex:1 1 auto;min-width:0}
+#home-tonight .ht-row-n{font:600 15px/1.3 var(--op-font);color:var(--op-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home-tonight .ht-row-v{font:500 13px/1.3 var(--op-font);color:var(--op-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home-tonight .ht-row-cd{flex:0 0 auto;font:600 13px/1.3 var(--op-font);color:var(--op-gold-text);text-align:right;white-space:nowrap}
+#home-tonight .ht-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 var(--op-s5);border:1px solid var(--op-border-strong);border-radius:var(--op-r-pill);background:var(--op-surface);color:var(--op-text);font:600 14px/1 var(--op-font);text-decoration:none;box-sizing:border-box}
+#home-tonight .ht-cta:hover{background:var(--op-surface-2);text-decoration:none}
+#home-tonight .ht-cta:focus-visible{outline:2px solid var(--op-text);outline-offset:2px}
+@media (max-width:768px){
+ #home-tonight.ht-band{margin-top:var(--op-s8)}
+ #home-tonight[data-ht="in"]{padding:var(--op-s4)}
+ #home-tonight .ht-cta{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+ #home-tonight,#home-tonight *{animation:none!important;transition:none!important}
+}
+</style>
+<section class="ht-band" id="home-tonight" aria-labelledby="ht-h" data-ht="out">
+<script>(function(s){try{var r=s&&s.parentElement;if(!r)return;var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hour12:false,minute:'numeric'});var p={};f.formatToParts(new Date()).forEach(function(x){if(x.type!=='literal')p[x.type]=x.value});var h=+p.hour,m=+p.minute;var inWin=(h>17||(h===17&&m>=0))&&(h<21);r.setAttribute('data-ht',inWin?'in':'out');}catch(e){}})(document.currentScript);</script>
+<div class="ht-hd"><div><p class="ht-kick">Every night 5–9pm PT</p><h2 id="ht-h">Ending tonight</h2></div><span class="ht-pill" id="ht-pill"></span></div>
+<p class="ht-when" id="ht-when"></p>
+<p class="ht-note" id="ht-note" role="status"></p>
+<ol class="ht-rows" id="ht-rows"></ol>
+<a class="ht-cta" href="tonight/" data-goatcounter-click="home-tonight-cta">See all auctions ending tonight ›</a>
+</section>
+<script>
+(function(){
+try{
+var PT='America/Los_Angeles';
+var root=document.getElementById('home-tonight');
+if(!root)return;
+var elWhen=document.getElementById('ht-when');
+var elNote=document.getElementById('ht-note');
+var elRows=document.getElementById('ht-rows');
+var elPill=document.getElementById('ht-pill');
+var RE_ITM=/^[0-9]{9,15}$/;
+var labels=null;
+var dataPoll=null, tickTimer=null, closeTimer=null;
+var lastData=null;
+var visitorTz='';
+try{visitorTz=Intl.DateTimeFormat().resolvedOptions().timeZone||PT;}catch(e){visitorTz=PT;}
+
+function partsPT(d){
+  var f=new Intl.DateTimeFormat('en-US',{timeZone:PT,year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',minute:'2-digit',hour12:false,hourCycle:'h23'});
+  var o={};f.formatToParts(d).forEach(function(p){if(p.type!=='literal')o[p.type]=p.value;});
+  return o;
+}
+function ymdPT(d){var p=partsPT(d);return p.year+'-'+p.month+'-'+p.day;}
+function hm12(d,tz){
+  var f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true});
+  var o={};f.formatToParts(d).forEach(function(p){if(p.type!=='literal')o[p.type]=p.value;});
+  var ap=String(o.dayPeriod||'').toUpperCase();
+  var h=o.hour, mi=o.minute;
+  if(mi==='00') return h+' '+ap;
+  return h+':'+mi+' '+ap;
+}
+function isPT(){return !visitorTz||visitorTz===PT;}
+function yourTimeSuffix(d){if(isPT())return '';return ' ('+hm12(d,visitorTz)+' your time)';}
+function parseIso(s){if(typeof s!=='string')return null;var t=Date.parse(s);return isNaN(t)?null:new Date(t);}
+function pickT(data,now){
+  var fa=parseIso(data.fetched_at);if(!fa)return null;
+  if(fa.getTime()-now.getTime()>5*60*1000)return null;
+  var aa=parseIso(data.auc_fetched_at);
+  if(aa&&aa.getTime()-now.getTime()<=5*60*1000&&aa.getTime()>fa.getTime())return aa;
+  return fa;
+}
+function inWindow(now){
+  var p=partsPT(now);var h=+p.hour,m=+p.minute;
+  return (h>17||(h===17&&m>=0))&&h<21;
+}
+function nextOpenPT(now){
+  var p=partsPT(now);var h=+p.hour;
+  /* DST-safe: build via iterative search using Intl */
+  function atPT(y,m,d,hh,mm){
+    var guess=Date.UTC(y,m-1,d,hh+8,mm); /* rough */
+    for(var i=0;i<8;i++){
+      var pp=partsPT(new Date(guess));
+      var want=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var got=pp.year+'-'+pp.month+'-'+pp.day;
+      var dh=(+pp.hour)-hh, dm=(+pp.minute)-mm;
+      if(got===want&&dh===0&&dm===0)return new Date(guess);
+      guess -= ((dh*60+dm)*60*1000);
+    }
+    return new Date(guess);
+  }
+  var curY=+p.year,curM=+p.month,curD=+p.day;
+  if(h<17) return atPT(curY,curM,curD,17,0);
+  /* tomorrow */
+  var tmr=new Date(Date.UTC(curY,curM-1,curD)+36*3600*1000);
+  var tp=partsPT(tmr);
+  return atPT(+tp.year,+tp.month,+tp.day,17,0);
+}
+function setMode(mode){
+  root.setAttribute('data-ht',mode);
+  if(mode==='in'){elPill.textContent='On now';}
+  else{elPill.textContent='';}
+}
+function clearRows(){while(elRows.firstChild)elRows.removeChild(elRows.firstChild);}
+function note(t){elNote.textContent=t;}
+function when(t){elWhen.textContent=t;}
+function paintOut(now){
+  setMode('out');
+  clearRows();
+  var nxt=nextOpenPT(now);
+  var p=partsPT(now);var h=+p.hour;
+  var base=(h<17)?'Next: today at 5 PM PT':'Next: tomorrow at 5 PM PT';
+  when(base+yourTimeSuffix(nxt));
+  note('Checked English PSA 10 auctions on eBay that end between 5 PM and 9 PM Pacific. Open tonight\'s list to see what is coming.');
+}
+function labOk(L){
+  function str(v){return typeof v==='string'&&v.length>0&&v.length<=200;}
+  if(!L||typeof L!=='object')return false;
+  if(!str(L.n)||!str(L.u)||!str(L.v)||!str(L.s)||!str(L.t))return false;
+  if(L.h!=null&&!(str(L.h)&&/^cards?\/[a-z0-9-]+\/$/.test(L.h)))return false;
+  return true;
+}
+function countdownText(end,now){
+  var ms=end.getTime()-now.getTime();
+  if(ms<=0)return '';
+  if(ms<60*1000)return 'Ending now · in <1m';
+  var mins=Math.floor(ms/60000);
+  if(ms<20*60*1000)return 'Ending now · in '+mins+'m';
+  if(ms<60*60*1000)return 'in '+mins+'m';
+  var h=Math.floor(mins/60),m=mins%60;
+  return 'in '+h+'h '+m+'m';
+}
+function windowBounds(now){
+  var p=partsPT(now);
+  var y=+p.year,m=+p.month,d=+p.day;
+  function atPT(y,m,d,hh,mm){
+    var guess=Date.UTC(y,m-1,d,hh+8,mm);
+    for(var i=0;i<8;i++){
+      var pp=partsPT(new Date(guess));
+      var want=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      var got=pp.year+'-'+pp.month+'-'+pp.day;
+      var dh=(+pp.hour)-hh, dm=(+pp.minute)-mm;
+      if(got===want&&dh===0&&dm===0)return new Date(guess);
+      guess -= ((dh*60+dm)*60*1000);
+    }
+    return new Date(guess);
+  }
+  return {start:atPT(y,m,d,17,0), end:atPT(y,m,d,21,0)};
+}
+function shapeIsland(d,now){
+  if(!d||typeof d!=='object')return false;
+  if(d.schema!==4||d.page!=='tonight')return false;
+  if(!Array.isArray(d.auctions))return false;
+  if(typeof d.n!=='number'||d.n!==d.auctions.length)return false;
+  if(!d.window||typeof d.window!=='object')return false;
+  if(!parseIso(d.fetched_at))return false;
+  var keys={schema:1,page:1,fetched_at:1,auc_fetched_at:1,window:1,n:1,auctions:1};
+  for(var k in d){if(Object.prototype.hasOwnProperty.call(d,k)&&!keys[k])return false;}
+  var ws=parseIso(d.window.start);if(!ws)return false;
+  if(ymdPT(ws)!==ymdPT(now))return false;
+  return true;
+}
+function collect(d,now){
+  var wb=windowBounds(now);
+  var rows=[];
+  for(var i=0;i<d.auctions.length;i++){
+    var L=d.auctions[i];
+    if(!L||L.auction!==true)continue;
+    if(typeof L.itm!=='string'||!RE_ITM.test(L.itm))continue;
+    var end=parseIso(L.end);if(!end)continue;
+    if(!(end.getTime()>now.getTime()))continue;
+    if(end.getTime()<=wb.start.getTime()||end.getTime()>wb.end.getTime())continue;
+    rows.push({itm:L.itm,card:L.card,end:end});
+  }
+  rows.sort(function(a,b){var c=a.end.getTime()-b.end.getTime();if(c)return c;return a.itm<b.itm?-1:(a.itm>b.itm?1:0);});
+  return rows;
+}
+function renderIn(d,now,forceClosedCopy){
+  setMode('in');
+  when('Until 9 PM PT'+yourTimeSuffix(windowBounds(now).end));
+  if(forceClosedCopy){
+    clearRows();
+    note('Tonight\'s auctions have ended. Next: tomorrow at 5 PM PT.');
+    return;
+  }
+  var T=pickT(d,now);
+  if(!T||!shapeIsland(d,now)||(now.getTime()-T.getTime()>3*3600*1000)){
+    clearRows();
+    note('Auctions end all evening until 9 PM PT. Open the list to see what ends next.');
+    return;
+  }
+  var all=collect(d,now);
+  var N=all.length;
+  var Nshow=N>99?'99+':String(N);
+  if(N>=2) note(Nshow+' checked auctions still to end tonight, soonest first.');
+  else if(N===1) note('1 checked auction still to end tonight.');
+  else note('No more checked auctions end tonight.');
+  clearRows();
+  var shown=0;
+  for(var i=0;i<all.length && shown<3;i++){
+    var row=all[i];
+    var L=labels&&Object.prototype.hasOwnProperty.call(labels,row.card)?labels[row.card]:null;
+    if(!labOk(L)) continue;
+    var li=document.createElement('li');
+    var a=document.createElement('a');
+    a.className='ht-row';
+    a.setAttribute('href','tonight/');
+    a.setAttribute('data-goatcounter-click','home-tonight-row');
+    a.setAttribute('title',L.n+' '+L.u+' — '+L.v);
+    var main=document.createElement('div');main.className='ht-row-main';
+    var n=document.createElement('div');n.className='ht-row-n';n.textContent=L.n+' '+L.u;
+    var v=document.createElement('div');v.className='ht-row-v';v.textContent=L.v;
+    main.appendChild(n);main.appendChild(v);
+    var cd=document.createElement('div');cd.className='ht-row-cd';cd.textContent=countdownText(row.end,now);cd.setAttribute('aria-hidden','true');
+    a.appendChild(main);a.appendChild(cd);
+    li.appendChild(a);elRows.appendChild(li);
+    shown++;
+  }
+  try{
+    var gc=window.goatcounter;
+    if(gc&&typeof gc.bind_events==='function')gc.bind_events();
+  }catch(_){}
+}
+function stopTimers(){
+  if(dataPoll){clearInterval(dataPoll);dataPoll=null;}
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
+}
+function armCloseAt21(){
+  if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
+  var now=new Date();
+  if(!inWindow(now))return;
+  var end=windowBounds(now).end;
+  var ms=end.getTime()-now.getTime();
+  if(!(ms>=0&&ms<8*3600*1000))return;
+  closeTimer=setTimeout(function(){
+    closeTimer=null;
+    if(document.visibilityState!=='visible')return;
+    var n=new Date();
+    if(inWindow(n))return;
+    if(root.getAttribute('data-ht')!=='in')return;
+    renderIn(lastData,n,true);
+    stopTimers();
+  },ms);
+}
+function tickMs(){
+  if(!lastData)return 0;
+  var now=new Date();
+  var all=collect(lastData,now);
+  if(!all.length)return 0;
+  var ms=all[0].end.getTime()-now.getTime();
+  return ms>=2*60*1000?30000:5000;
+}
+function armTick(){
+  if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+  var ms=tickMs();
+  if(!ms)return;
+  var loop=function(){
+    if(document.visibilityState!=='visible')return;
+    if(root.getAttribute('data-ht')!=='in')return;
+    if(!lastData)return;
+    var now=new Date();
+    if(!inWindow(now)){
+      renderIn(lastData,now,true);
+      stopTimers();
+      return;
+    }
+    renderIn(lastData,now,false);
+    armTick();
+  };
+  tickTimer=setInterval(loop,ms);
+}
+function fetchTonight(){
+  if(document.visibilityState!=='visible')return;
+  if(root.getAttribute('data-ht')!=='in'&&!inWindow(new Date()))return;
+  fetch('data/listings/tonight.v4.json',{cache:'no-cache'}).then(function(r){
+    if(!r.ok)throw 0;return r.json();
+  }).then(function(d){
+    lastData=d;
+    var now=new Date();
+    if(!inWindow(now)){
+      renderIn(d,now,true);
+      stopTimers();
+      return;
+    }
+    renderIn(d,now,false);
+    armTick();
+  }).catch(function(){
+    lastData=null;
+    if(tickTimer){clearInterval(tickTimer);tickTimer=null;}
+    var now=new Date();
+    if(inWindow(now)){
+      setMode('in');
+      when('Until 9 PM PT'+yourTimeSuffix(windowBounds(now).end));
+      clearRows();
+      note('Auctions end all evening until 9 PM PT. Open the list to see what ends next.');
+    }
+  });
+}
+function ensureLabels(cb){
+  if(labels){cb();return;}
+  fetch('assets/db-search.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    var m=d&&d.tl&&d.tl.labels;labels=(m&&typeof m==='object'&&!Array.isArray(m))?m:{};
+  }).catch(function(){labels={};}).then(function(){cb();});
+}
+function applyClock(){
+  var now=new Date();
+  stopTimers();
+  if(!inWindow(now)){
+    paintOut(now);
+    return;
+  }
+  setMode('in');
+  when('Until 9 PM PT'+yourTimeSuffix(windowBounds(now).end));
+  armCloseAt21();
+  ensureLabels(function(){
+    fetchTonight();
+    dataPoll=setInterval(function(){
+      if(document.visibilityState!=='visible')return;
+      if(!inWindow(new Date())){renderIn(lastData,new Date(),true);stopTimers();return;}
+      fetchTonight();
+    },300000);
+  });
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible')applyClock();
+});
+applyClock();
+}catch(e){
+  try{
+    var r=document.getElementById('home-tonight');
+    if(!r)return;
+    r.setAttribute('data-ht','out');
+    var n=document.getElementById('ht-note');
+    if(n)n.textContent='Checked English PSA 10 auctions on eBay that end between 5 PM and 9 PM Pacific. Open tonight\'s list to see what is coming.';
+  }catch(_){}
+}
+})();
+</script>
+<!-- OPC:home-tonight:end -->
 <section class="sec sec-band" id="ending" aria-label="Ending soon" data-ebx hidden><div class="sec-h"><div><h2>Ending soon</h2><p class="sec-sub">Checked PSA 10 auctions on eBay · same version · ending soonest first · one per card · <span class="ago">Listings updated <span class="v4t" data-v4t="data/listings/home.v4.json" data-v4tf="ago">—</span></span></p></div><a class="sec-more" href="#tiers">By tier ›</a></div><div class="tgm hcar"><div class="lcar" data-delay="10000" data-phase="5000" aria-roledescription="carousel" aria-label="Ending soon"><div class="lcar-h"><button type="button" class="car-prev car-arr" aria-label="Previous Ending soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="car-count">1–4 / 43</span><button type="button" class="car-next car-arr" aria-label="Next Ending soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="car-pp car-arr" aria-pressed="false" aria-label="Pause auto-scroll"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></div><div class="car-track lgrid" tabindex="0" data-es-reg="43" aria-label="Ending soon, scroll sideways"><article class="tile lt tgi lx" data-k="a" data-v4h="1" data-c="" data-p="" data-e=""><div class="tile-eb"><div class="v4s" data-v4="data/listings/home.v4.json" data-card="" data-list="ending" data-n="0" data-kind="ph" data-pfx="home" data-cid-photo="home_photo" data-cid-credit="home_end_credit"></div><div class="tile-b"><div class="tile-n"><a class="cn"></a></div><div class="tile-v" title=""></div><div class="ebp"><span class="v4s" data-v4="data/listings/home.v4.json" data-card="" data-list="ending" data-n="0" data-kind="btn" data-pfx="home_end"></span></div></div></div><div class="tile-x"><a class="opp opp-out" aria-label="Version guide and all eBay listings"><span class="opp-l"><span class="opp-t"><span class="opxi">Version guide &amp; all listings</span></span><span class="v4s" data-v4="data/listings/home.v4.json" data-card="" data-list="ending" data-n="0" data-kind="chk" data-pfx="home_chk"></span></span><span class="opp-c">›</span></a></div></article></div></div></div><p class="fine">Current eBay bid, number of bids and time left. Bids can rise until the auction ends. Same checks as every listing on OPChase. Check the PSA label and cert on eBay.</p></section>
 <p class="home-mod-tip">Exact version checked · Tap a card name for sold prices</p><p class="paidl paidl2" id="aff-note">OPChase is free to use. We may earn a small commission from eBay links, at no extra cost to you.</p>
 <section class="sec" id="tiers" aria-label="Tier lists"><section class="panel car tg tgp tgm tg-grail" id="grail" data-merged="1" data-ebx aria-label="Grail tier"><div class="tl" id="grail-listings" data-k="grail"><div class="tlp auw" id="grail-auctions"><div class="lcar" data-delay="10000" data-phase="1000" aria-roledescription="carousel" aria-label="Grail auctions"><div class="lcar-h"><h2 class="tgh2"><span class="tg-dot" aria-hidden="true"></span>Grail <span class="hp1-n" data-hp1n="grail"></span> <span class="tg-n" aria-controls="grail-auctions" aria-live="polite"><span>60</span> auctions</span></h2><button type="button" class="car-prev car-arr" aria-label="Previous Grail auctions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="car-count">1–4 / 60</span><button type="button" class="car-next car-arr" aria-label="Next Grail auctions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="car-pp car-arr" aria-pressed="false" aria-label="Pause auto-scroll"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></div><p class="h2-td">Grail: the scarcest English versions we track, such as Manga rares, Gold SPs, serial-numbered cards and tournament prize cards.</p><p class="paidl paidl2">Paid links</p><p class="tgd">Ending soonest first · current eBay bid shown; bids can rise until the auction ends</p><div class="car-track lgrid" tabindex="0" data-tier-reg="60" aria-label="Grail auctions, scroll sideways"><article class="tile lt tgi lx" data-k="a" data-v4h="1" data-q="https://www.ebay.com/sch/i.html?_nkw=luffy%20st01-012%20signature%20psa%2010%20-japanese%20-jp%20-jpn%20-chinese%20-korean%20-bgs%20-cgc%20-sgc%20-beckett%20-lot%20-proxy%20-custom%20-prb%20-manga&amp;_sacat=183454&amp;LH_PrefLoc=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339217952&amp;customid=home_search__ST01x012xSIG&amp;toolid=10001&amp;mkevt=1" data-c="Luffy" data-id="ST01-012-SIG" data-s="st01-012-sig st01012sig st01-012 luffy 1st anniversary signature " data-p="" data-e=""><div class="tile-eb"><div class="v4s" data-v4="data/listings/cards/tier-grail.v4.json" data-card="ST01x012xSIG" data-list="ending" data-n="0" data-kind="ph" data-pfx="home" data-cid-photo="home_photo" data-cid-credit="home_tl_credit"><a class="ebtn ebtn-sm ebtn-sr" href="https://www.ebay.com/sch/i.html?_nkw=luffy%20st01-012%20signature%20psa%2010%20-japanese%20-jp%20-jpn%20-chinese%20-korean%20-bgs%20-cgc%20-sgc%20-beckett%20-lot%20-proxy%20-custom%20-prb%20-manga&amp;_sacat=183454&amp;LH_PrefLoc=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339217952&amp;customid=home_search__ST01x012xSIG&amp;toolid=10001&amp;mkevt=1" rel="sponsored noopener" target="_blank">Search on eBay ›</a></div><div class="tile-b"><div class="tile-n"><a class="cn" href="cards/st01-012-sig-luffy-psa-10/">Luffy <span>ST01-012</span></a></div><div class="tile-v" title="1st Anniversary Signature · ST01 · ST-01: Starter Deck 1 Straw Hat Crew">1st Anniversary Signature <span class="tile-s">· ST01 · ST-01: Starter Deck 1 Straw Hat Crew</span></div><div class="ebp"><span class="v4s" data-v4="data/listings/cards/tier-grail.v4.json" data-card="ST01x012xSIG" data-list="ending" data-n="0" data-kind="btn" data-pfx="home_tl"><a class="ebtn ebtn-sm ebtn-sr" href="https://www.ebay.com/sch/i.html?_nkw=luffy%20st01-012%20signature%20psa%2010%20-japanese%20-jp%20-jpn%20-chinese%20-korean%20-bgs%20-cgc%20-sgc%20-beckett%20-lot%20-proxy%20-custom%20-prb%20-manga&amp;_sacat=183454&amp;LH_PrefLoc=1&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339217952&amp;customid=home_search__ST01x012xSIG&amp;toolid=10001&amp;mkevt=1" rel="sponsored noopener" target="_blank">Search on eBay ›</a></span></div></div></div><div class="tile-x"><a class="opp opp-out" href="cards/st01-012-sig-luffy-psa-10/" aria-label="Luffy ST01-012: version guide and all eBay listings"><span class="opp-l"><span class="opp-t"><span class="opxi">Version guide &amp; all listings</span></span><span class="v4s" data-v4="data/listings/cards/tier-grail.v4.json" data-card="ST01x012xSIG" data-list="ending" data-n="0" data-kind="chk" data-pfx="home_chk"></span></span><span class="opp-c">›</span></a></div></article></div></div></div></div></section>
