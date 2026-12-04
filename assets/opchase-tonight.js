@@ -138,9 +138,6 @@
     if (typeof d.n !== 'number' || d.n !== d.auctions.length) return false;
     if (!d.window || typeof d.window !== 'object') return false;
     if (!parseIso(d.fetched_at)) return false;
-    for (var k in d) {
-      if (Object.prototype.hasOwnProperty.call(d, k) && !TOP_KEYS[k]) return false;
-    }
     return true;
   }
   function bidLabel(L, fetchedAt) {

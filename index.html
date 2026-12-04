@@ -842,8 +842,6 @@ function shapeIsland(d,now){
   if(typeof d.n!=='number'||d.n!==d.auctions.length)return false;
   if(!d.window||typeof d.window!=='object')return false;
   if(!parseIso(d.fetched_at))return false;
-  var keys={schema:1,page:1,fetched_at:1,auc_fetched_at:1,window:1,n:1,auctions:1};
-  for(var k in d){if(Object.prototype.hasOwnProperty.call(d,k)&&!keys[k])return false;}
   var ws=parseIso(d.window.start);if(!ws)return false;
   if(ymdPT(ws)!==ymdPT(now))return false;
   return true;
