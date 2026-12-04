@@ -1,11 +1,11 @@
 {
 "schema": 4,
-"fetched_at": "2026-12-04T06:21:12-08:00",
-"auc_fetched_at": "2026-12-04T06:21:23-08:00",
+"fetched_at": "2026-12-04T09:51:17-08:00",
+"auc_fetched_at": "2026-12-04T09:51:29-08:00",
 "files": {
 "data/listings/home.v4.json": 877,
-"data/listings/cards/tier-grail.v4.json": 172,
-"data/listings/cards/tier-premium.v4.json": 305,
+"data/listings/cards/tier-grail.v4.json": 171,
+"data/listings/cards/tier-premium.v4.json": 306,
 "data/listings/cards/tier-core.v4.json": 208,
 "data/listings/cards/eb01-003-reg-fin-kid-psa-10.v4.json": 3,
 "data/listings/cards/eb01-006-manga-chopper-psa-10.v4.json": 4,
@@ -20,7 +20,7 @@
 "data/listings/cards/eb03-061-manga-uta-psa-10.v4.json": 11,
 "data/listings/cards/eb04-007-op17sp-zoro-psa-10.v4.json": 1,
 "data/listings/cards/eb04-044-manga-koby-psa-10.v4.json": 9,
-"data/listings/cards/op01-003-aa-luffy-psa-10.v4.json": 11,
+"data/listings/cards/op01-003-aa-luffy-psa-10.v4.json": 10,
 "data/listings/cards/op01-016-manga-prb-nami-psa-10.v4.json": 3,
 "data/listings/cards/op01-016-sp-nami-psa-10.v4.json": 7,
 "data/listings/cards/op01-025-aa-zoro-psa-10.v4.json": 10,
@@ -85,7 +85,7 @@
 "data/listings/cards/op14-120-topprize-crocodile-psa-10.v4.json": 2,
 "data/listings/cards/op15-060-tc-enel-psa-10.v4.json": 0,
 "data/listings/cards/op15-118-manga-enel-psa-10.v4.json": 12,
-"data/listings/cards/op16-022-l-aa-luffy-psa-10.v4.json": 10,
+"data/listings/cards/op16-022-l-aa-luffy-psa-10.v4.json": 11,
 "data/listings/cards/op16-063-manga-kuzan-psa-10.v4.json": 12,
 "data/listings/cards/op16-065-manga-sakazuki-psa-10.v4.json": 13,
 "data/listings/cards/op16-073-manga-borsalino-psa-10.v4.json": 12,
@@ -123,7 +123,7 @@
 "data/listings/cards/db-op09.v4.json": 50,
 "data/listings/cards/db-op10.v4.json": 26,
 "data/listings/cards/db-op11.v4.json": 8,
-"data/listings/cards/db-op12.v4.json": 16,
+"data/listings/cards/db-op12.v4.json": 15,
 "data/listings/cards/db-op13.v4.json": 17,
 "data/listings/cards/db-op14.v4.json": 42,
 "data/listings/cards/db-op16.v4.json": 7,
@@ -140,5 +140,5 @@
 "data/listings/cards/db-st30.v4.json": 8,
 "data/listings/tonight.v4.json": 8
 },
-"n": 2667
+"n": 2666
 }
