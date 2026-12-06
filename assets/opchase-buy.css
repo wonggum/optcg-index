@@ -1,0 +1,26 @@
+/* EPIC-BUYENTRY-1 s1r2. Selectors are .buy- only. Button rules are a.buy-*.buy-*.buy-*
+   (0,3,1): the lowest specificity that beats .sp1 .sp1-shop .ebtn (0,3,0) without a fourth class.
+   color uses !important because that shared rule sets color with !important. */
+.buy-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-3)}
+.buy-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:var(--sp-3);row-gap:var(--sp-1);min-width:0}
+.buy-th{width:calc(var(--sp-12) - (var(--sp-1) / 4));height:calc(var(--sp-16) + (var(--sp-1) / 2));object-fit:contain;display:block;background:var(--img-bg);border-radius:var(--r-sm)}
+.buy-text{min-width:0}
+.buy-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-weight:650;text-decoration:none}
+.buy-ver{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:var(--fs-14)}
+.buy-live{color:var(--accent-text);font-size:var(--fs-14);font-weight:650;text-decoration:none;white-space:nowrap}
+.buy-live[hidden]{display:none}
+a.buy-top.buy-top.buy-top,a.buy-jumpbtn.buy-jumpbtn.buy-jumpbtn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:auto;min-height:var(--sp-10);min-width:0;max-width:100%;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-pill);background:var(--text);border-color:var(--text);color:var(--bg)!important;font-size:var(--fs-16);font-weight:650;line-height:var(--lh-snug);text-align:center;text-decoration:none;white-space:normal}
+.buy-jump{margin:0 0 var(--sp-4)}
+.buy-card{color:inherit;text-decoration:none;display:block;min-width:0}
+a.buy-cap{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;color:inherit;text-decoration:none}
+@media (min-width:47.5625rem){
+  .buy-row .buy-top{justify-self:end}
+}
+@media (max-width:47.5rem){
+  .buy-row{grid-template-columns:auto minmax(0,1fr)}
+  .buy-th{grid-row:1 / span 2}
+  .buy-text{grid-column:2}
+  .buy-name,.buy-ver{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .buy-live,.buy-top{grid-column:1 / -1}
+  a.buy-top.buy-top.buy-top,a.buy-jumpbtn.buy-jumpbtn.buy-jumpbtn{width:100%;min-height:calc(var(--sp-10) + var(--sp-1))}
+}
