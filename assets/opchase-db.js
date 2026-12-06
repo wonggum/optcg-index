@@ -107,7 +107,25 @@ function showShop(){
   var vis=rows().filter(function(li){return g==='all'||li.getAttribute('data-g')===g});
   rows().forEach(function(li){li.hidden=true});
   var lim=5,open=!!doc.querySelector('#shop-ebay .ch1-all[data-open="1"]');
-  vis.forEach(function(li,i){li.hidden=!(open||i<lim)});
+  var keep=vis;
+  if(!open&&vis.length>lim){
+    var seen={};
+    [].forEach.call(doc.querySelectorAll('#top-chase .ch1-grid:not([hidden]) a[href*="/card/"]'),function(a){
+      var href=a.getAttribute('href');if(href)seen[href]=1;
+    });
+    keep=[];
+    vis.forEach(function(li){
+      if(keep.length>=lim)return;
+      var name=li.querySelector('a.ch1-vn');
+      var href=name?name.getAttribute('href'):'';
+      if(!href||!seen[href])keep.push(li);
+    });
+    var n;
+    for(n=0;n<vis.length&&keep.length<lim;n++){
+      if(keep.indexOf(vis[n])<0)keep.push(vis[n]);
+    }
+  }
+  vis.forEach(function(li){li.hidden=!(open||keep.indexOf(li)>=0)});
   var b=doc.querySelector('#shop-ebay .ch1-all');
   if(b){if(vis.length>5){b.hidden=false;b.textContent=open?'Show fewer \u2191':'Show all '+vis.length+' versions \u2192';b.setAttribute('data-open',open?'1':'0')}else{b.hidden=true}}
 }
