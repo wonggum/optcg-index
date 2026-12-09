@@ -12,6 +12,94 @@
   var RE_CARD = /^[A-Za-z0-9]{1,60}$/;
   var RE_IMG = /^[A-Za-z0-9_~-]{8,40}$/;
 
+var EPN='mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217952&customid={c}&toolid=10001&mkevt=1',REL='sponsored noopener',
+MSG='Live listings updating \u2014 search on eBay',NOTE=0,FB=[],CACHE={},
+ITM=/^[0-9]{9,15}$/,IMG=/^[A-Za-z0-9_~-]{8,40}$/,SEL=/^[A-Za-z0-9_.*\-]{1,64}$/,CK=/^[A-Za-z0-9]{1,60}$/,CID=/^[A-Za-z0-9_]{1,40}$/,FRESH=216e5,HIDE=12e5,FIRE=5,
+DENY={'__proto__':1,constructor:1,prototype:1},HOLDK={ST01x012xSPR:1,ST13x003x2AxWIN:1,Px007xCELEB:1,Px041xONLINExV2:1,Px106xWIN:1},
+/*BLOCKKEYS r1: r7 curate_policy key-level bans + GM whole-number bans; never rendered in any zone*/BLKK={CHxOP05x119yp7:1,CHxOP09x051yp4:1,CHxOP09x051yp5:1,CHxOP09x093yp4:1,CHxOP16x011yp1:1,CHxST10x006yp2:1,CHxST16x004yp1:1,OP09x004xSPxGOLD:1,OP09x093xWANTED:1,OP09x119xSPxEN:1},WLP=0,WLM={},WLU='opc_itm_whitelist.json',BLKN=/^(?!(?:OP17x112xMANGA|OP17x118xSAA)$)(?:CHx|JPx)?(?:OP17x040|OP17x112|OP17x118|ST13x002)(?![0-9])/,/*/BLOCKKEYS*/
+BAD=/[<>`{}\\\u0000-\u001f\u007f-\u009f\u00ad\u034f\u115f\u1160\u180e\u3164\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]|\udb40[\udc00-\udc7f]/;
+/*SPAM-GEN*/var CONF={"\u0430": "a", "\u0432": "b", "\u0435": "e", "\u0451": "e", "\u043a": "k", "\u043c": "m", "\u043d": "h", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0442": "t", "\u0443": "y", "\u0445": "x", "\u0456": "i", "\u0457": "i", "\u0458": "j", "\u0455": "s", "\u0501": "d", "\u051b": "q", "\u051d": "w", "\u0261": "g", "\u0251": "a", "\u03bf": "o", "\u03b1": "a", "\u03b2": "b", "\u03b5": "e", "\u03b9": "i", "\u03ba": "k", "\u03bd": "v", "\u03c1": "p", "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w", "\u0131": "i", "\u0269": "i", "\u2113": "l", "\u3002": ".", "\uff61": ".", "\u2024": ".", "\u2027": ".", "\u00b7": ".", "\u2022": ".", "\u2219": ".", "\u22c5": ".", "\uff20": "@", "\ufe6b": "@"},SAFE=[[new RegExp("([a-z])\\.d\\.(?=[a-z])","g"),"$1 d "],[new RegExp("\\bd\\.(?=[a-z])","g"),"d "],[new RegExp("\\bmr\\.2\\.bon\\.","g"),"mr 2 bon "],[new RegExp("\\bmr\\.(?=\\s*\\d)","g"),"mr "],[new RegExp("\\b(mr|mrs|ms|dr|jr|sr|st|vol|no|ver|ed|sp|alt|ft|pt|gem|mt|pr|ex|vs)\\.","g"),"$1 "]],SELU=new RegExp("^(?:https?|www)[.:]|^www|\\.(?:com|net|org|io|co|me|us|uk|ca|au|de|fr|jp|cn|ru|tv|cc|gg|ly|app|dev|shop|store|site|online|top|vip|club|link|live|xyz|info|biz)(?![\\s\\S])|\\.(?:com|co|net|org)\\.[a-z]{2}(?![\\s\\S])|\\.\\.|^\\.|\\.(?![\\s\\S])",'i'),SPAM=new RegExp("https?:|www\\.|\\b[a-z0-9][a-z0-9-]+\\.[a-z]{2,6}\\b(?!\\.?\\d)|\\b[a-z0-9]\\.(?:com|net|org|io|co|me|us|uk|ca|au|de|fr|jp|cn|ru|tv|cc|gg|ly|app|dev|shop|store|site|online|top|vip|club|link|live|xyz|info|biz)\\b|\\bdot\\s*(?:com|net|org)\\b|[(\\[]\\s*dot\\s*[)\\]]|@\\s*[a-z0-9_]|\\be[\\s._-]?mail\\b|\\b(?:g|hot|yahoo|proton)?mail\\s*(?:me|us)\\b|\\b(?:gmail|yahoo|hotmail|outlook|icloud|proton(?:mail|\\s*me)?|aol|gmx|ymail)\\b|\\blive\\s*(?:dot|\\.)\\s*com\\b|\\bat\\s+(?:gmail|yahoo|hotmail|outlook|icloud|proton\\w*|aol|gmx|ymail)\\b|\\b(?:telegram|whatsapp|instagram|insta|ig|discord|signal|snapchat|wechat|venmo|cashapp|zelle|paypal\\s*me)\\b|\\bt\\.me\\b|\\bwa\\.me\\b|(?:\\+?1[\\s.-]?)?\\(?\\b\\d{3}\\)?[\\s.-]\\d{3}[\\s.-]\\d{4}\\b",""),SPNS=new RegExp("[a-z0-9]\\.(?:com|net|org|io|gg|me|shop|store|xyz|co|us|ly|app)(?![a-z])",""),SPSQ=new RegExp("gmail|hotmail|yahoomail|icloud|protonmail|outlookcom|telegram|whatsapp|instagram|discord|snapchat|https?www|www[a-z0-9]{2,}(?:com|net|org)|[a-z0-9]{3,}dotcom","");function selOk(s){return typeof s==='string'&&SEL.test(s)&&!SELU.test(s)}function fold(t){t=t.normalize('NFKD').replace(/\p{Mn}/gu,'').toLowerCase();var o='',i,c;for(i=0;i<2;i++){o='';for(c of t)o+=CONF.hasOwnProperty(c)?CONF[c]:c;t=o}return t}function spam(t){var f=fold(t),k;for(k=0;k<SAFE.length;k++)f=f.replace(SAFE[k][0],SAFE[k][1]);return SPAM.test(f)||SPNS.test(f.replace(/[ \t\n\r\f\v\u00a0\u1680\u2000-\u200a\u202f\u205f\u3000]+/g,''))||SPSQ.test(f.replace(/[^a-z0-9]+/g,''))}/*/SPAM-GEN*/
+function ckOk(c){return typeof c==='string'&&CK.test(c)&&!DENY[c]&&!HOLDK[c]&&(WLP===c||!BLKK[c])&&!BLKN.test(c)}
+function tOk(t){return typeof t==='string'&&t.length>0&&t.length<=80&&t.normalize('NFKC')===t&&!BAD.test(t)&&!spam(t)}
+function tnParse(s){ if(typeof s!=='string') return null; var t=Date.parse(s); return isNaN(t)?null:t; }
+function tnPt(t){
+  var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'});
+  var o={}; f.formatToParts(new Date(t)).forEach(function(p){ if(p.type!=='literal') o[p.type]=p.value; });
+  if(o.hour==='24') o.hour='00';
+  return o;
+}
+function tnEpoch(y,m,d,h){
+  var g=Date.UTC(y,m-1,d,h)+8*3600e3, i, p, diff;
+  for(i=0;i<4;i++){
+    p=tnPt(g);
+    diff=Date.UTC(y,m-1,d,h)-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour);
+    if(!diff) return g;
+    g+=diff;
+  }
+  return g;
+}
+function tnAdd(y,m,d,n){ var u=new Date(Date.UTC(y,m-1,d+n)); return [u.getUTCFullYear(),u.getUTCMonth()+1,u.getUTCDate()]; }
+function tnDelta(y1,m1,d1,y0,m0,d0){ return Math.round((Date.UTC(y1,m1-1,d1)-Date.UTC(y0,m0-1,d0))/864e5); }
+function tnPad(n){ return (n<10?'0':'')+n; }
+function tnRng(h){ return (h-12)+'\u2013'+(h-11)+' PM'; }
+function tnDateWord(y,m,d){
+  var u=new Date(Date.UTC(y,m-1,d));
+  var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return WD[u.getUTCDay()]+', '+MO[m-1]+' '+d;
+}
+function tnSuffix(y,m,d,h,tz){
+  if(!tz||tz==='America/Los_Angeles') return '';
+  var start=tnEpoch(y,m,d,h), end=tnEpoch(y,m,d,h+1);
+  function parts(t){
+    var f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true,weekday:'short',year:'numeric',month:'2-digit',day:'2-digit'});
+    var o={}; f.formatToParts(new Date(t)).forEach(function(p){ if(p.type!=='literal') o[p.type]=p.value; });
+    return o;
+  }
+  function hm(o){ return o.minute==='00'?o.hour:(o.hour+':'+o.minute); }
+  var a=parts(start), b=parts(end);
+  var apA=String(a.dayPeriod||'').toUpperCase(), apB=String(b.dayPeriod||'').toUpperCase();
+  var range=apA===apB?(hm(a)+'\u2013'+hm(b)+' '+apA):(hm(a)+' '+apA+'\u2013'+hm(b)+' '+apB);
+  var pre=(a.year+'-'+a.month+'-'+a.day!==y+'-'+tnPad(m)+'-'+tnPad(d))?(a.weekday+' '):'';
+  return ' ('+pre+range+' your time)';
+}
+function tnOk(r, fa){
+  if(!r||r.auction!==true) return false;
+  if(typeof r.itm!=='string'||!ITM.test(r.itm)) return false;
+  if(!tOk(r.title)) return false;
+  if(typeof r.price!=='number'||!(r.price>0&&r.price<=200000)) return false;
+  if(!(r.seller===null||(typeof r.seller==='string'&&SEL.test(r.seller)))) return false;
+  if(r.img!=null&&(typeof r.img!=='string'||!IMG.test(r.img))) return false;
+  if(!ckOk(r.card)) return false;
+  var end=tnParse(r.end);
+  if(end==null||end>fa+864e6) return false;
+  return true;
+}
+function tnEndsText(end, tz, dated){
+  var s=fmtEnds(end, tz);
+  if(!dated) return s; /*N20*/
+  var p=tnPt(end.getTime());
+  return 'Ends '+tnDateWord(+p.year,+p.month,+p.day)+' · '+s.slice(5);
+}
+function tnMap(L, now, tz, ended, fetchedAt, stale6, dated){
+  var end=parseIso(L.end);
+  var slot=ended?'tonight_result':'tonight_bid';
+  var img=safeImg(L.img);
+  var bidHref=safeLink(L.itm, L.card, slot);
+  if(!bidHref) return null;
+  var photoHref=img?safeLink(L.itm, L.card, 'tonight_photo'):'';
+  return {
+    itm:L.itm, title:L.title, card:L.card, img:img, seller:L.seller||null, ended:!!ended,
+    endsText:ended?fmtEnded(end, tz):tnEndsText(end, tz, !!dated),
+    countdown:ended||stale6?'':countdown(end, now), /*N17*/
+    endingNow:!ended&&end.getTime()-now.getTime()>0&&end.getTime()-now.getTime()<20*60*1000,
+    bidText:ended||stale6?'':bidLabel(L, fetchedAt), /*N17*/
+    bidHref:bidHref, photoHref:photoHref,
+    btnText:ended?'See result on eBay':'View on eBay'
+  };
+}
+
+
   function money(v) {
     return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
@@ -131,15 +219,16 @@
     });
     return { closed: closed, next_two: next_two, later: later, tomorrow: tomorrow, just_ended: just_ended };
   }
-  function shapeOk(d) {
-    if (!d || typeof d !== 'object') return false;
-    if (d.schema !== 4 || d.page !== 'tonight') return false;
-    if (!Array.isArray(d.auctions)) return false;
-    if (typeof d.n !== 'number' || d.n !== d.auctions.length) return false;
-    if (!d.window || typeof d.window !== 'object') return false;
-    if (!parseIso(d.fetched_at)) return false;
-    return true;
-  }
+function shapeOk(d){
+  if(!d||typeof d!=='object'||Array.isArray(d)) return false;
+  if(d.schema!==4||d.page!=='tonight') return false;
+  if(!parseIso(d.fetched_at)) return false;
+  if(d.evening!=null&&!Array.isArray(d.evening)) return false;
+  if(d.later!=null&&!Array.isArray(d.later)) return false;
+  if(d.evening==null&&!Array.isArray(d.auctions)) return false;
+  return true;
+}
+
   function bidLabel(L, fetchedAt) {
     var n = L.bids;
     var bidsTxt = n === 1 ? '1 bid' : (n == null ? '0 bids' : n + ' bids');
@@ -150,87 +239,110 @@
     return ms > 0 && ms < 20 * 60 * 1000;
   }
 
-  function renderModel(data, now, tz) {
-    tz = tz || PT;
-    var empty = {
-      ok: false,
-      closed: false,
-      stale3: false,
-      stale6: false,
-      checkedLine: '',
-      quiet: '',
-      zero: '',
-      groups: [],
-      liveCount: 0
-    };
-    if (!shapeOk(data)) {
-      empty.zero = 'No checked PSA 10 auctions end between 5 and 9 PM Pacific tonight.';
-      return empty;
+function renderModel(data, now, tz){
+  tz=tz||PT;
+  var empty={ok:false,closed:false,stale3:false,stale6:false,checkedLine:'',quiet:'',zero:'No checked PSA 10 auctions end between 5 and 9 PM Pacific tonight.',groups:[],liveCount:0};
+  if(!shapeOk(data)) return empty;
+  var fa=parseIso(data.fetched_at);
+  if(!fa||fa.getTime()-now.getTime()>5*60*1000) return empty;
+  var fetchedAt=pickCheckedAt(data, now)||fa;
+  var age=now.getTime()-fetchedAt.getTime();
+  var stale6=age>6*3600*1000;
+  var evening=Array.isArray(data.evening)?data.evening:(Array.isArray(data.auctions)?data.auctions:[]);
+  var laterSrc=Array.isArray(data.later)?data.later:[];
+  var p=tnPt(now.getTime()), y=+p.year, m=+p.month, d=+p.day, hour=+p.hour;
+  var seen={}, live=[], ended=[], later=[], i, r, end, s, row, by={}, days={}, di, h, slots, g, title, delta;
+  for(i=0;i<evening.length;i++){
+    r=evening[i];
+    if(!tnOk(r, fa.getTime())||seen[r.itm]) continue;
+    end=tnParse(r.end);
+    seen[r.itm]=1;
+    if(end>now.getTime()){
+      s=tnPt(end);
+      if(+s.hour>=17&&+s.hour<=20) live.push(r);
+    }else if(+tnPt(end).year===y&&+tnPt(end).month===m&&+tnPt(end).day===d){
+      ended.push(r);
     }
-    var fetchedAt = pickCheckedAt(data, now);
-    var wStart = parseIso(data.window.start);
-    var g = groupAuctions(data.auctions, now, wStart);
-    var age = now.getTime() - fetchedAt.getTime();
-    var stale3 = age > 3 * 3600 * 1000;
-    var stale6 = age > 6 * 3600 * 1000;
-    var liveCount = g.next_two.length + g.later.length;
-    var out = {
-      ok: true,
-      closed: g.closed,
-      stale3: stale3,
-      stale6: stale6,
-      checkedLine: fmtChecked(fetchedAt),
-      quiet: '',
-      zero: '',
-      groups: [],
-      liveCount: liveCount,
-      fetchedAt: fetchedAt
-    };
-    if (g.closed) {
-      /* closed copy */
-    } else if (liveCount === 0) {
-      out.zero = 'No checked PSA 10 auctions end between 5 and 9 PM Pacific tonight.';
-    } else if (liveCount < 3) {
-      out.quiet = 'A quiet evening: ' + liveCount + ' checked auctions end tonight.';
-    }
-    if (g.closed && g.tomorrow.length === 0 && g.just_ended.length === 0) {
-      out.zero = 'No checked PSA 10 auctions end between 5 and 9 PM Pacific tomorrow.';
-    }
-
-    function mapRows(list, ended) {
-      return list.map(function (L) {
-        var end = parseIso(L.end);
-        var slot = ended ? 'tonight_result' : 'tonight_bid';
-        var img = safeImg(L.img);
-        var bidHref = safeLink(L.itm, L.card, slot);
-        var photoHref = img ? safeLink(L.itm, L.card, 'tonight_photo') : '';
-        var row = {
-          itm: L.itm,
-          title: L.title,
-          card: L.card,
-          img: img,
-          seller: L.seller || null,
-          ended: !!ended,
-          endsText: ended ? fmtEnded(end, tz) : fmtEnds(end, tz),
-          countdown: ended || stale6 ? '' : countdown(end, now),
-          endingNow: !ended && endingNow(end, now),
-          bidText: ended || stale6 ? '' : bidLabel(L, fetchedAt),
-          bidHref: bidHref,
-          photoHref: photoHref,
-          btnText: ended ? 'See result on eBay' : 'View on eBay'
-        };
-        return row;
-      });
-    }
-    if (!g.closed) {
-      if (g.next_two.length) out.groups.push({ title: 'Next 2 hours', rows: mapRows(g.next_two, false) });
-      if (g.later.length) out.groups.push({ title: 'Later tonight', rows: mapRows(g.later, false) });
-    } else {
-      if (g.tomorrow.length) out.groups.push({ title: 'Tomorrow evening', rows: mapRows(g.tomorrow, false) });
-    }
-    if (g.just_ended.length) out.groups.push({ title: 'Just ended', rows: mapRows(g.just_ended, true), ended: true });
-    return out;
   }
+  for(i=0;i<laterSrc.length;i++){
+    r=laterSrc[i];
+    if(!tnOk(r, fa.getTime())||seen[r.itm]) continue;
+    end=tnParse(r.end);
+    if(end<=now.getTime()) continue;
+    seen[r.itm]=1; later.push(r);
+  }
+  function byEnd(a,b){ return tnParse(a.end)-tnParse(b.end)||(a.itm<b.itm?-1:a.itm>b.itm?1:0); }
+  live.sort(byEnd); ended.sort(byEnd); later.sort(byEnd);
+  for(i=0;i<live.length;i++){
+    s=tnPt(tnParse(live[i].end));
+    var dk=s.year+'-'+s.month+'-'+s.day;
+    (by[dk]=by[dk]||{})[s.hour]=(by[dk][s.hour]||[]);
+    by[dk][s.hour].push(live[i]);
+    by[dk].y=+s.year; by[dk].m=+s.month; by[dk].d=+s.day;
+  }
+  if(hour<21) days[y+'-'+tnPad(m)+'-'+tnPad(d)]=[y,m,d];
+  var tom=tnAdd(y,m,d,1);
+  days[tom[0]+'-'+tnPad(tom[1])+'-'+tnPad(tom[2])]=tom;
+  for(dk in by) if(Object.prototype.hasOwnProperty.call(by,dk)) days[dk]=[by[dk].y,by[dk].m,by[dk].d];
+  var keys=Object.keys(days).sort();
+  var groups=[], n=0;
+  for(di=0;di<keys.length;di++){
+    var parts=days[keys[di]];
+    if(parts[0]===y&&parts[1]===m&&parts[2]===d&&hour>=21) continue;
+    delta=tnDelta(parts[0],parts[1],parts[2],y,m,d);
+    title=delta===0?'Tonight':(delta===1?'Tomorrow evening':(tnDateWord(parts[0],parts[1],parts[2])+' evening'));
+    slots=[];
+    var bucket=by[keys[di]]||{};
+    for(h=17;h<=20;h++){
+      var arr=bucket[tnPad(h)]||bucket[String(h)]||[];
+      if(!arr.length) continue;
+      var rows=[];
+      for(i=0;i<arr.length;i++){ row=tnMap(arr[i], now, tz, false, fetchedAt, stale6, title!=='Tonight'&&title!=='Tomorrow evening'); if(row) rows.push(row); }
+      if(!rows.length) continue;
+      slots.push({label:tnRng(h)+' PT'+tnSuffix(parts[0],parts[1],parts[2],h,tz), rows:rows});
+      n+=rows.length;
+    }
+    groups.push({title:title, empty:!slots.length, slots:slots, rows:[], sub:''});
+  }
+  if(later.length){
+    var lr=[];
+    for(i=0;i<later.length;i++){ row=tnMap(later[i], now, tz, false, fetchedAt, stale6, true); if(row) lr.push(row); }
+    if(lr.length){
+      groups.push({title:'Later', sub:'Other checked auctions, soonest first.', empty:false, slots:[{label:'', rows:lr}], rows:lr});
+      n+=lr.length;
+    }
+  }
+  if(ended.length){
+    var er=[];
+    for(i=0;i<ended.length;i++){ row=tnMap(ended[i], now, tz, true, fetchedAt, stale6, false); if(row) er.push(row); }
+    if(er.length) groups.push({title:'Just ended', empty:false, slots:[{label:'', rows:er}], rows:er, ended:true});
+    n+=er.length;
+  }
+  if(live.length===0&&later.length===0&&ended.length===0){ groups=[]; n=0; }
+  var tonightLive=0, tomorrowLive=0, endedN=0, laterN=0, gi, gc, si, slots;
+  function groupCount(g){
+    var c=0; slots=g.slots||[];
+    for(si=0;si<slots.length;si++) c+=(slots[si].rows||[]).length;
+    return c;
+  }
+  for(gi=0;gi<groups.length;gi++){
+    gc=groupCount(groups[gi]);
+    if(groups[gi].ended) endedN+=gc;
+    else if(groups[gi].title==='Tonight') tonightLive+=gc;
+    else if(groups[gi].title==='Tomorrow evening') tomorrowLive+=gc;
+    else if(groups[gi].title==='Later') laterN+=gc;
+  }
+  var closed=hour>=21;
+  var quiet='', zero='';
+  if(!closed&&tonightLive===0) zero='No checked PSA 10 auctions end between 5 and 9 PM Pacific tonight.'; /*N16*/
+  else if(!closed&&tonightLive>=1&&tonightLive<3) quiet='A quiet evening: '+tonightLive+' checked auctions end tonight.';
+  if(closed&&tomorrowLive===0&&endedN===0) zero='No checked PSA 10 auctions end between 5 and 9 PM Pacific tomorrow.'; /*N16*/
+  if(!groups.length&&!n){
+    return {ok:false,closed:closed,stale3:age>3*3600*1000,stale6:stale6,checkedLine:'',quiet:quiet,zero:zero,groups:[],liveCount:0};
+  }
+  return {ok:true, closed:closed, stale3:age>3*3600*1000, stale6:stale6, checkedLine:fmtChecked(fetchedAt), quiet:quiet, zero:zero, groups:groups, liveCount:n, fetchedAt:fetchedAt};
+}
+
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -498,33 +610,39 @@
     });
   }
 
-  function paintListFull(model) {
-    var list = document.getElementById('tn-list');
-    if (!list) return;
-    var prevEnded = list.querySelector('details.tn-ended');
-    var endedWasOpen = !!(prevEnded && prevEnded.open);
-    list.textContent = '';
-    ui.rows = {};
-    (model.groups || []).forEach(function (g) {
-      if (g.ended) {
-        var ended = ensureEnded(list, endedWasOpen);
-        g.rows.forEach(function (r) {
-          var row = rowEl(r);
-          ui.rows[r.itm] = row;
-          ended.box.appendChild(row);
-        });
-        if (endedWasOpen) ended.det.open = true;
-      } else {
-        var grp = ensureLiveGroup(list, g.title);
-        setText(grp.h2, g.title);
-        g.rows.forEach(function (r) {
-          var row = rowEl(r);
-          ui.rows[r.itm] = row;
-          grp.wrap.appendChild(row);
-        });
-      }
+function paintListFull(model){
+  var list=document.getElementById('tn-list');
+  if(!list) return;
+  var prevEnded=list.querySelector('details.tn-ended');
+  var endedWasOpen=!!(prevEnded&&prevEnded.open);
+  list.textContent='';
+  ui.rows={};
+  (model.groups||[]).forEach(function(g){
+    if(g.ended){
+      var ended=ensureEnded(list, endedWasOpen);
+      (g.slots&&g.slots[0]?g.slots[0].rows:g.rows).forEach(function(r){
+        var row=rowEl(r); ui.rows[r.itm]=row; ended.box.appendChild(row);
+      });
+      if(endedWasOpen) ended.det.open=true;
+      return;
+    }
+    list.appendChild(el('h2',{class:'tn-h2'}, g.title));
+    if(g.sub) list.appendChild(el('p',{class:'tn-sub'}, g.sub));
+    if(g.empty){
+      list.appendChild(el('p',{class:'tn-empty'}, 'No auctions listed for this evening yet.'));
+      return;
+    }
+    var wrap=el('div',{class:'tn-group'});
+    list.appendChild(wrap);
+    (g.slots||[]).forEach(function(s){
+      if(s.label) wrap.appendChild(el('h3',{class:'tn-slot'}, s.label));
+      (s.rows||[]).forEach(function(r){
+        var row=rowEl(r); ui.rows[r.itm]=row; wrap.appendChild(row);
+      });
     });
-  }
+  });
+}
+
 
   function patchList(model) {
     var list = document.getElementById('tn-list');
@@ -576,15 +694,12 @@
     ui.painted = true;
   }
 
-  function applyModel(model, force) {
-    updateStatus(model);
-    if (force || !ui.painted) {
-      paintListFull(model);
-      ui.painted = true;
-    } else {
-      patchList(model);
-    }
-  }
+function applyModel(model, force){
+  updateStatus(model);
+  paintListFull(model);
+  ui.painted=true;
+}
+
 
   function paintEmpty(closed) {
     ui.painted = false;

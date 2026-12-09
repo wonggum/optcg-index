@@ -41,3 +41,6 @@
   .tn-btn{width:100%;min-height:44px;height:auto;padding:12px 18px}
   .tn-bid{font-size:var(--fs-14)}
 }
+.tn-slot{font-size:var(--fs-14);font-weight:650;margin:var(--sp-3) 0 var(--sp-2);color:var(--text)}
+.tn-sub{margin:0 0 var(--sp-3);font-size:var(--fs-14);color:var(--text-2)}
+.tn-empty{margin:0 0 var(--sp-4);color:var(--text-2);font-size:var(--fs-16)}
