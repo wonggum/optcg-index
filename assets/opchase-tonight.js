@@ -133,6 +133,7 @@ function tnMap(L, now, tz, ended, fetchedAt, stale6, dated){
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
+      weekday: 'short',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit'
@@ -155,7 +156,9 @@ function tnMap(L, now, tz, ended, fetchedAt, stale6, dated){
     var s = 'Ends ' + pt + ' PT';
     if (!visitorIsPT(tz)) {
       var p = partsInTz(end, tz);
-      s += ' (' + p.hour + ':' + p.minute + ' ' + p.dayPeriod + ' your time)';
+      var q = partsInTz(end, PT);
+      var pre = (p.year !== q.year || p.month !== q.month || p.day !== q.day) ? (p.weekday + ' ') : '';
+      s += ' (' + pre + p.hour + ':' + p.minute + ' ' + p.dayPeriod + ' your time)';
     }
     return s;
   }
@@ -164,7 +167,9 @@ function tnMap(L, now, tz, ended, fetchedAt, stale6, dated){
     var s = 'Ended ' + pt + ' PT';
     if (!visitorIsPT(tz)) {
       var p = partsInTz(end, tz);
-      s += ' (' + p.hour + ':' + p.minute + ' ' + p.dayPeriod + ' your time)';
+      var q = partsInTz(end, PT);
+      var pre = (p.year !== q.year || p.month !== q.month || p.day !== q.day) ? (p.weekday + ' ') : '';
+      s += ' (' + pre + p.hour + ':' + p.minute + ' ' + p.dayPeriod + ' your time)';
     }
     return s;
   }
