@@ -1,11 +1,11 @@
 {
 "schema": 4,
-"fetched_at": "2026-12-09T13:21:42-08:00",
-"auc_fetched_at": "2026-12-09T13:21:53-08:00",
+"fetched_at": "2026-12-09T16:51:01-08:00",
+"auc_fetched_at": "2026-12-09T16:51:12-08:00",
 "files": {
-"data/listings/home.v4.json": 880,
+"data/listings/home.v4.json": 881,
 "data/listings/cards/tier-grail.v4.json": 177,
-"data/listings/cards/tier-premium.v4.json": 304,
+"data/listings/cards/tier-premium.v4.json": 307,
 "data/listings/cards/tier-core.v4.json": 211,
 "data/listings/cards/eb01-003-reg-fin-kid-psa-10.v4.json": 2,
 "data/listings/cards/eb01-006-manga-chopper-psa-10.v4.json": 4,
@@ -54,7 +54,7 @@
 "data/listings/cards/op07-091-off-fin-luffy-psa-10.v4.json": 2,
 "data/listings/cards/op07-109-tr-luffy-psa-10.v4.json": 11,
 "data/listings/cards/op08-105-illus-bonney-psa-10.v4.json": 1,
-"data/listings/cards/op08-118-manga-rayleigh-psa-10.v4.json": 12,
+"data/listings/cards/op08-118-manga-rayleigh-psa-10.v4.json": 13,
 "data/listings/cards/op09-004-manga-shanks-psa-10.v4.json": 7,
 "data/listings/cards/op09-004-sp-gold-shanks-psa-10.v4.json": 4,
 "data/listings/cards/op09-004-wanted-shanks-psa-10.v4.json": 6,
@@ -94,7 +94,7 @@
 "data/listings/cards/op17-022-manga-shanks-psa-10.v4.json": 4,
 "data/listings/cards/op17-062-manga-kaido-psa-10.v4.json": 2,
 "data/listings/cards/op17-062-saa-kaido-psa-10.v4.json": 0,
-"data/listings/cards/op17-079-manga-luffy-psa-10.v4.json": 10,
+"data/listings/cards/op17-079-manga-luffy-psa-10.v4.json": 11,
 "data/listings/cards/op17-118-saa-xebec-psa-10.v4.json": 1,
 "data/listings/cards/p-001-spr-win-luffy-psa-10.v4.json": 5,
 "data/listings/cards/p-001-store-win-luffy-psa-10.v4.json": 5,
@@ -111,7 +111,7 @@
 "data/listings/cards/db-eb01.v4.json": 15,
 "data/listings/cards/db-eb02.v4.json": 34,
 "data/listings/cards/db-eb03.v4.json": 21,
-"data/listings/cards/db-eb04.v4.json": 3,
+"data/listings/cards/db-eb04.v4.json": 4,
 "data/listings/cards/db-op01.v4.json": 41,
 "data/listings/cards/db-op02.v4.json": 20,
 "data/listings/cards/db-op03.v4.json": 13,
@@ -138,7 +138,7 @@
 "data/listings/cards/db-st18.v4.json": 8,
 "data/listings/cards/db-st22.v4.json": 3,
 "data/listings/cards/db-st30.v4.json": 7,
-"data/listings/tonight.v4.json": 35
+"data/listings/tonight.v4.json": 36
 },
-"n": 2718
+"n": 2726
 }
