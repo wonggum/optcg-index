@@ -1,7 +1,7 @@
 {
 "schema": 4,
 "fetched_at": "2026-12-12T16:51:25-08:00",
-"auc_fetched_at": "2026-12-12T17:36:32-08:00",
+"auc_fetched_at": "2026-12-12T18:48:22-08:00",
 "files": {
 "data/listings/home.v4.json": 882,
 "data/listings/cards/tier-grail.v4.json": 176,
@@ -138,7 +138,7 @@
 "data/listings/cards/db-st18.v4.json": 10,
 "data/listings/cards/db-st22.v4.json": 3,
 "data/listings/cards/db-st30.v4.json": 7,
-"data/listings/tonight.v4.json": 9
+"data/listings/tonight.v4.json": 5
 },
-"n": 2717
+"n": 2713
 }
