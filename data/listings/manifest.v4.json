@@ -1,12 +1,12 @@
 {
 "schema": 4,
-"fetched_at": "2026-12-18T09:51:24-08:00",
-"auc_fetched_at": "2026-12-18T09:51:34-08:00",
+"fetched_at": "2026-12-18T13:21:08-08:00",
+"auc_fetched_at": "2026-12-18T13:21:20-08:00",
 "files": {
-"data/listings/home.v4.json": 868,
+"data/listings/home.v4.json": 871,
 "data/listings/cards/tier-grail.v4.json": 168,
 "data/listings/cards/tier-premium.v4.json": 303,
-"data/listings/cards/tier-core.v4.json": 197,
+"data/listings/cards/tier-core.v4.json": 198,
 "data/listings/cards/eb01-003-reg-fin-kid-psa-10.v4.json": 2,
 "data/listings/cards/eb01-006-manga-chopper-psa-10.v4.json": 3,
 "data/listings/cards/eb02-006-serial-yamato-psa-10.v4.json": 3,
@@ -108,7 +108,7 @@
 "data/listings/cards/st10-010-topprize-law-psa-10.v4.json": 1,
 "data/listings/cards/st15-002-sp-whitebeard-psa-10.v4.json": 10,
 "data/listings/cards/st26-005-sp-en-luffy-psa-10.v4.json": 9,
-"data/listings/cards/db-eb01.v4.json": 16,
+"data/listings/cards/db-eb01.v4.json": 15,
 "data/listings/cards/db-eb02.v4.json": 35,
 "data/listings/cards/db-eb03.v4.json": 25,
 "data/listings/cards/db-eb04.v4.json": 3,
@@ -119,14 +119,14 @@
 "data/listings/cards/db-op05.v4.json": 34,
 "data/listings/cards/db-op06.v4.json": 40,
 "data/listings/cards/db-op07.v4.json": 26,
-"data/listings/cards/db-op08.v4.json": 9,
-"data/listings/cards/db-op09.v4.json": 49,
+"data/listings/cards/db-op08.v4.json": 10,
+"data/listings/cards/db-op09.v4.json": 50,
 "data/listings/cards/db-op10.v4.json": 27,
 "data/listings/cards/db-op11.v4.json": 11,
 "data/listings/cards/db-op12.v4.json": 18,
 "data/listings/cards/db-op13.v4.json": 24,
-"data/listings/cards/db-op14.v4.json": 43,
-"data/listings/cards/db-op16.v4.json": 12,
+"data/listings/cards/db-op14.v4.json": 44,
+"data/listings/cards/db-op16.v4.json": 13,
 "data/listings/cards/db-op17.v4.json": 1,
 "data/listings/cards/db-p.v4.json": 8,
 "data/listings/cards/db-prb01.v4.json": 1,
@@ -140,5 +140,5 @@
 "data/listings/cards/db-st30.v4.json": 6,
 "data/listings/tonight.v4.json": 8
 },
-"n": 2689
+"n": 2696
 }
