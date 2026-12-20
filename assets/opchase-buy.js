@@ -58,17 +58,25 @@ function arm(nodes,d){
     a.setAttribute('rel','sponsored noopener');
     a.setAttribute('target','_blank');
     a.textContent='View live PSA 10 \u203a';
+    a.setAttribute('data-op-price', String(L.price));
+    if(L.auction) a.setAttribute('data-auction','true'); else a.setAttribute('data-auction','false');
+    if(typeof L.bids==='number') a.setAttribute('data-op-bids', String(L.bids));
     a.hidden=false;
   });
+  try{ document.dispatchEvent(new CustomEvent('opc:listings')); }catch(e){}
 }
 function live(){
   var nodes=[].slice.call(document.querySelectorAll('a.buy-live[data-buy-v4]'));
   var srcs={};
   nodes.forEach(function(a){var s=a.getAttribute('data-buy-v4');if(s)srcs[s]=1});
-  Object.keys(srcs).forEach(function(src){
+  var keys=Object.keys(srcs);
+  var left=keys.length;
+  function done(){left--; if(left<=0) window.OPC_BUY_READY=1}
+  if(!keys.length){window.OPC_BUY_READY=1; return}
+  keys.forEach(function(src){
     var mine=nodes.filter(function(a){return a.getAttribute('data-buy-v4')===src});
-    if(!window.fetch)return;
-    fetch(src,{credentials:'same-origin',cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)arm(mine,d)}).catch(function(){});
+    if(!window.fetch){done(); return}
+    fetch(src,{credentials:'same-origin',cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)arm(mine,d)}).catch(function(){}).then(done, done);
   });
 }
 function go(){showMore();live()}

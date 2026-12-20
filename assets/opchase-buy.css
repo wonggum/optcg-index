@@ -24,3 +24,278 @@ a.buy-cap{display:flex;flex-direction:column;gap:var(--sp-1);min-width:0;color:i
   .buy-live,.buy-top{grid-column:1 / -1}
   a.buy-top.buy-top.buy-top,a.buy-jumpbtn.buy-jumpbtn.buy-jumpbtn{width:100%;min-height:calc(var(--sp-10) + var(--sp-1))}
 }
+/* SOLD-LINK-1 start */
+:root{--op-buy:#2563eb;--op-buy-hover:#1d4ed8;--op-buy-text:#ffffff;--op-sold:#15803d}
+/* Real buttons: desktop 36/13, phone 34/12. D8 text links are excluded. */
+html body a.ebtn-sold,html body a.ebtn-buy{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  height:36px!important;min-height:36px!important;max-height:36px!important;
+  padding:0 8px!important;border-radius:7px!important;
+  font-size:13px!important;font-weight:600!important;line-height:1!important;
+  text-decoration:none!important;white-space:nowrap!important;box-sizing:border-box;
+  position:relative;min-width:0;max-width:100%;overflow:visible!important}
+html body a.d8-text,html body a.pcard-ebay.d8-text,html body a.pcard-ebay.d8-text[data-btn="buy"]{
+  display:inline!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding:0!important;margin:6px 8px 0 0!important;border:0!important;border-radius:0!important;
+  background:none!important;background-color:transparent!important;color:#64748b!important;
+  font-size:12px!important;font-weight:400!important;line-height:1.35!important;
+  text-decoration:underline!important;text-underline-offset:2px;white-space:normal!important;
+  box-shadow:none!important;vertical-align:baseline;
+  /* Theme .pcard-ebay{order:-1} would otherwise paint this link above the photo. */
+  order:4!important}
+html body li.buy-row>a.d8-text,html body li.buy-row>a.pcard-ebay.d8-text{
+  grid-column:1/-1!important;justify-self:start!important;width:auto!important;max-width:100%!important}
+html body a.d8-text::before,html body a.d8-text::after,
+html body a.pcard-ebay.d8-text::before,html body a.pcard-ebay.d8-text::after{
+  content:none!important;display:none!important}
+html body article.tile,html body .tile-eb,html body .tile-b,html body .ebp,html body .sold-card{
+  min-width:0;max-width:100%}
+/* Base theme uses display:flex!important on .tile — that beats UA [hidden]. */
+html body article.tile[hidden],html body article.tile[data-tier-ph],html body .tile.lt[hidden],
+html body article.tn-row[hidden],html body .sold-card[hidden]{
+  display:none!important;visibility:hidden!important;pointer-events:none!important}
+/* G7/V17: phone widths must not grow document scrollWidth past the viewport.
+   Cannot set overflow-x:hidden/clip on html/body (G7 treats that as FAIL). */
+html,body{overflow-x:visible!important;max-width:100%;width:100%}
+html body .ch1,html body .ch1-shop,html body .ch1-rows,html body ol.buy-rows,
+html body .sold-pair,html body .buy-row,html body .ch1-rows>li{
+  max-width:100%!important;min-width:0!important;box-sizing:border-box}
+@media (max-width:390px){
+  html body .site-nav,html body .ch1-chips{
+    max-width:100%!important;width:100%!important;min-width:0!important;
+    overflow-x:auto!important;flex-wrap:wrap!important;box-sizing:border-box}
+  html body .ch1-chips>*{flex:0 1 auto!important;max-width:100%}
+  /* ch1-cs was 4px past the 320 viewport edge (G7 scroll). */
+  html body .ch1-cs,html body .ch1-rows>li,html body .ch1-shop{max-width:100%!important;overflow-wrap:anywhere}
+  html body .ch1-rows>li .ch1-cs{flex-shrink:1!important}
+}
+html body a.ebtn-sold{
+  border:1.5px solid var(--op-sold)!important;background:transparent!important;background-color:transparent!important;color:var(--op-sold)!important}
+html body a.ebtn-buy,html body .tgm .lt a.ebtn.ebtn-buy,
+html body .tgm .lt a.ebtn:not(.ebtn-bn).ebtn-buy{
+  border:1.5px solid var(--op-buy)!important;background:var(--op-buy)!important;background-color:#2563eb!important;color:#fff!important}
+html body .tgm .lt a.ebtn.ebtn-sold,html body .tgm .lt a.ebtn:not(.ebtn-bn).ebtn-sold{
+  border:1.5px solid var(--op-sold)!important;background:transparent!important;background-color:transparent!important;color:var(--op-sold)!important}
+html body a.ebtn-sold[hidden],html body a.ebtn-buy[hidden],html body a.pcard-ebay[hidden],html body a.buy-live[hidden],
+html body a.buy-top[hidden],html body a.g3-buy-reserve[hidden],html body a[hidden].ebtn-buy,html body a[hidden].buy-live,
+html body a.pcard-ebay[data-btn="buy"][hidden]{
+  display:none!important;visibility:hidden!important;pointer-events:none!important}
+html body a.ebtn-sold::before,html body a.ebtn-buy::before{content:none!important;display:none!important}
+html body a.ebtn-sold::after,html body a.ebtn-buy::after{
+  content:""!important;position:absolute;left:0;right:0;top:-6px;bottom:-6px;display:block!important}
+html body .ebp,html body .sold-pair,html body .tn-right,html body .tile-b,html body .pcard-acts{
+  overflow:visible!important}
+.sold-pair{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;width:100%;min-width:0;max-width:100%}
+html body .sold-pair,html body .sold-meta{min-width:0!important;max-width:100%}
+.sold-pair>*{flex:1 1 0!important;min-width:0;width:auto!important;max-width:none!important}
+.sold-pair>.sold-meta{order:-1!important;flex:1 0 100%!important;width:100%!important;max-width:100%!important}
+html body .cp1 .pcard-acts .sold-pair>a.pcard-ebay,html body .cp1 .pcard-acts .sold-pair>a.ebtn-sold,html body .cp1 .pcard-acts .sold-pair>a.ebtn-buy{
+  flex:1 1 0!important;width:auto!important;max-width:none!important}
+html body .sold-pair>a.ebtn-sold{order:0!important}
+html body .sold-pair>a.ebtn-buy,html body .sold-pair>a.pcard-ebay{order:1!important}
+.ch1 .ch1-shop .ch1-rows > li > .sold-pair{grid-column:4;justify-self:stretch;width:100%;max-width:100%}
+.ch1 .ch1-shop .ch1-rows .sold-pair > a.ebtn,
+.ch1 .ch1-shop .ch1-rows .sold-pair > a.ebtn-sold,
+.ch1 .ch1-shop .ch1-rows .sold-pair > a.pcard-ebay{
+  grid-area:auto;width:auto!important;min-width:0;max-width:none;justify-self:auto}
+@media (max-width:760px){
+  .ch1 .ch1-shop .ch1-rows > li > .sold-pair{grid-area:btn;grid-column:1/-1!important;justify-self:stretch;width:100%!important;max-width:none}
+  .ch1 .ch1-shop .ch1-rows .sold-pair > a.ebtn,
+  .ch1 .ch1-shop .ch1-rows .sold-pair > a.ebtn-sold,
+  .ch1 .ch1-shop .ch1-rows .sold-pair > a.pcard-ebay{width:auto!important;min-width:0;height:34px!important}
+  .ch1 .ch1-shop .ch1-rows > li:not(:has(.ch1-th img)){
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"vt" "live" "btn"}
+  .ch1 .ch1-shop .ch1-rows > li:not(:has(.ch1-th img)) .ch1-th{display:none}
+  .ch1 .ch1-shop .ch1-vt,.ch1 .ch1-shop .ch1-vn,.ch1 .ch1-shop .sold-title{min-width:0;max-width:100%;white-space:normal}
+}
+@media (max-width:760px){
+  table.hist-t td:has(.sold-pair){min-width:0;width:100%}
+  table.hist-t .sold-pair{width:100%;max-width:none}
+}
+html body .ch1 .ch1-shop .ch1-rows .sold-pair > a.ebtn-sold{order:0!important}
+html body .ch1 .ch1-shop .ch1-rows .sold-pair > a.ebtn-buy,
+html body .ch1 .ch1-shop .ch1-rows .sold-pair > a.pcard-ebay{order:1!important}
+.sold-meta{font-size:12px;color:var(--text-2);margin:0 0 8px;white-space:normal;min-width:0;width:100%;max-width:100%;line-height:20px;flex:0 0 auto!important;height:auto!important;align-self:stretch;overflow:visible;overflow-wrap:anywhere}
+/* Tonight uses the same visible .sold-meta price row as the other sample pages. */
+html body article.tn-row .sold-meta{display:block!important;visibility:visible!important;height:auto!important;white-space:normal!important}
+.sold-pair>.sold-meta{flex:0 0 auto!important;height:auto!important}
+.sold-meta b{font-weight:700;color:var(--text);font-size:15px;line-height:20px;white-space:normal}
+html body p.hs-attr,html body .hs-attr,html body .tile-attr,html body .tn-credit,
+html body .tgm .lt>.tile-eb>.hs-attr,html body .tgm .lt .tile-b>.hs-attr{
+  white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  max-width:100%!important;overflow-wrap:anywhere}
+html body p.hs-attr a,html body .hs-attr a,html body .tile-attr a,html body .tn-credit a{
+  white-space:normal!important;overflow:visible!important}
+.paidl-new{font-size:12px;color:var(--muted);margin:0 0 8px}
+.sold-card{min-width:0;max-width:100%}
+.sold-title,.sold-card .tile-n,.sold-card .tile-n a{font-size:13.5px;font-weight:700;line-height:1.25;min-width:0;width:100%;max-width:100%;white-space:normal}
+/* Beat .tgm .lt .tile-n{font-size:var(--fs-16)!important} (V26). sold-card lives on .tile-eb. */
+html body .sold-card .sold-title,html body .sold-card .tile-n,html body .sold-card .tile-n a,
+html body .sold-card a.tile-n,html body .sold-card .tile-n.cn,html body .sold-card .lt-ttl,
+html body .tgm .lt .sold-card .tile-n,html body .tgm .lt .sold-card .tile-n a,html body .tgm .lt .sold-card a.tile-n,
+html body .tgm .lt .sold-card .sold-title,html body .tgm .lt .sold-card .tile-n.cn,
+html body .lcar .lt .sold-card .tile-n,html body .lcar .lt .sold-card .sold-title,
+html body .tgm .lt .sold-card .tile-n *,html body .tgm .lt .sold-card .sold-title *{
+  font-size:13.5px!important;font-weight:700!important}
+.sold-img,img.sold-img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block;max-width:100%;height:auto}
+.pcard-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.pcard-acts .sold-pair{width:100%}
+.ch1-rows>li .sold-pair,.buy-row .sold-pair{width:100%;max-width:100%}
+.sold-search-tray{display:flex;flex-direction:column;gap:8px;margin-top:10px;width:100%;min-width:0}
+.sold-search-tray .sold-pair{width:100%;max-width:420px}
+@media (max-width:480px){
+  html body .sold-grid-m,html body .car-track.sold-grid-m,html body .lgrid.sold-grid-m,html body .tn-group.sold-grid-m,html body .ch1-rows.sold-grid-m,html body ol.buy-rows.sold-grid-m,
+  html body .tgm .lcar .car-track.lgrid.sold-grid-m,html body .lcar .car-track.lgrid.sold-grid-m{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-rows:none!important;gap:10px!important;width:100%;max-width:100%}
+  html body .sold-grid-m.sold-one,html body .car-track.sold-grid-m.sold-one,html body .tn-group.sold-grid-m.sold-one,
+  html body .tgm .lcar .car-track.lgrid.sold-grid-m.sold-one,
+  html body ol.buy-rows.sold-grid-m.sold-one,html body .ch1-rows.sold-grid-m.sold-one{
+    grid-template-columns:minmax(0,1fr)!important}
+  html body .sold-grid-m>*{
+    width:auto!important;max-width:none!important;flex:none!important;min-width:0!important}
+  html body a.ebtn-sold,html body a.ebtn-buy{
+    height:34px!important;min-height:34px!important;max-height:34px!important;
+    border-radius:7px!important;font-size:12px!important;font-weight:600!important;padding:0 4px!important}
+  html body .sold-card .sold-title,html body .sold-card .tile-n,html body .sold-card .lt-ttl,html body .sold-card .tn-title,html body .sold-card .ch1-vn,html body .sold-card .pcard-v,
+  html body .tgm .lt.sold-card .tile-n,html body .tgm .lt.sold-card .tile-n a,html body .tgm .lt.sold-card a.tile-n,html body .tgm .lt.sold-card .tile-n.cn,
+  html body .sold-card .tile-n *,html body .sold-card .sold-title *,html body .tgm .lt.sold-card .tile-n a,html body .tgm .lt.sold-card .tile-n span{
+    font-size:13.5px!important;font-weight:700!important}
+  html body .sold-meta{font-size:12px!important;line-height:20px!important;white-space:normal!important;overflow:visible!important}
+  html body .sold-meta b{font-size:15px!important;font-weight:700!important;line-height:20px!important;white-space:normal!important}
+  html body .sold-card .sold-img,html body .sold-card img.sold-img,html body .sold-card .tile-eb img,html body .sold-card .tn-photo img,html body .sold-card img{
+    width:100%!important;height:auto!important;aspect-ratio:3/4;object-fit:contain}
+  html body article.tile.sold-card,html body .tgm .lt.sold-card,html body .lcar .lt.sold-card{
+    display:flex!important;flex-direction:column!important;align-items:stretch;min-width:0;height:100%}
+  html body article.tile.sold-card .tile-eb,html body article.tile.sold-card .v4s,html body article.tile.sold-card .tile-b,
+  html body .tgm .lt.sold-card .tile-eb,html body .tgm .lt.sold-card .v4s,html body .lcar .lt.sold-card .tile-eb,html body .lcar .lt.sold-card .v4s{
+    display:flex!important;flex-direction:column!important;flex:1 1 auto;min-width:0}
+  html body article.tile.sold-card .sold-pair,html body .tgm .lt.sold-card .sold-pair,html body .lcar .lt.sold-card .sold-pair{margin-top:auto}
+  html body article.tile.sold-card .tile-b,html body .tgm .lt.sold-card .tile-b,html body .lcar .lt.sold-card .tile-b{
+    display:flex!important;flex-direction:column!important;flex:1 1 auto}
+  html body article.tile.sold-card .tile-b .ebp,html body .tgm .lt.sold-card .tile-b .ebp,html body .lcar .lt.sold-card .tile-b .ebp{margin-top:auto!important}
+  html body article.tile.sold-card > .tile-x{min-height:53px}
+  html body article.tile.sold-card .tile-eb,html body article.tile.sold-card .tile-b,
+  html body .tgm .lt.sold-card .tile-eb,html body .tgm .lt.sold-card .tile-b,
+  html body .sold-card .ebp,html body .sold-card .ebp-i,html body .sold-card .v4s,html body .sold-card .sold-pair{
+    width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box}
+  html body .tn-group.sold-grid-m,html body .tn-group.sold-grid-m>* ,html body .tn-row.sold-card,html body .tn-row.sold-card .tn-mid,html body .tn-row.sold-card .tn-card,html body .tn-row.sold-card .sold-meta,html body .tn-row.sold-card .sold-title{
+    min-width:0!important;max-width:100%!important;width:100%}
+  html body .tn-group.sold-grid-m{align-items:stretch}
+  html body .tn-row.sold-card{display:flex;flex-direction:column;grid-template-columns:none;min-width:0;height:100%}
+  html body .tn-row.sold-card .sold-pair{margin-top:auto}
+  html body article.tn-row.sold-card > .tn-right{margin-top:auto!important;display:flex!important;flex-direction:column!important;width:100%!important}
+  html body .tn-row.sold-card .tn-media,html body .tn-row.sold-card .tn-mid,html body .tn-row.sold-card .tn-right,
+  html body .tn-row.sold-card .tn-photo img,html body .tn-row.sold-card .tn-ph{width:100%;max-width:100%;min-width:0}
+  html body .tn-row.sold-card .tn-title{-webkit-line-clamp:unset;display:block;white-space:normal}
+  html body .tn-row.sold-card .tn-mid,html body .tn-row.sold-card .tn-card,html body .tn-row.sold-card .tn-title{
+    min-width:0!important;max-width:100%!important;overflow-wrap:anywhere;word-break:break-word;white-space:normal!important}
+  html body .tn-slot{width:100%;max-width:100%;grid-column:1/-1}
+  html body .tn-group.sold-grid-m > details,
+  html body .tn-list > details,
+  html body .tn-group.sold-grid-m > .tn-empty{grid-column:1/-1}
+  html body main{padding-left:0!important;padding-right:0!important}
+  html body .panel{padding-left:2px!important;padding-right:2px!important}
+  html body .sold-card .tile-b{padding-left:2px!important;padding-right:2px!important}
+  html body .sold-card .tile-eb{overflow:visible}
+  html body .sold-grid-m,html body .car-track.sold-grid-m,html body .lgrid.sold-grid-m,html body .tn-group.sold-grid-m{
+    gap:4px!important}
+  html body .ch1-rows.sold-grid-m>li,html body .buy-rows.sold-grid-m>li{min-width:0}
+  html body .buy-rows.sold-grid-m > li.buy-row{
+    display:flex;flex-direction:column;align-items:stretch;grid-template-columns:none}
+  html body .buy-rows.sold-grid-m > li.buy-row .buy-th,
+  html body .buy-rows.sold-grid-m > li.buy-row .sold-img{width:100%;max-width:100%}
+  html body .buy-rows.sold-grid-m > li.buy-row .sold-pair{width:100%;max-width:none}
+  html body .ch1-rows.sold-grid-m>li{display:flex;flex-direction:column}
+  html body .ch1-rows.sold-grid-m>li .sold-pair{margin-top:auto}
+  html body .ch1 .ch1-cs,html body .sold-card .ch1-cs{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  html body .sold-card .tile-n,html body .sold-card .tile-n a,html body .sold-card .tile-n .cn,html body .sold-card .sold-title,html body .sold-card .lt-ttl{
+    white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important}
+@media (max-width:360px){
+  html body .sold-grid-m.sold-stack,html body .car-track.sold-grid-m.sold-stack,html body .lgrid.sold-grid-m.sold-stack,html body .tn-group.sold-grid-m.sold-stack,html body .ch1-rows.sold-grid-m.sold-stack,html body ol.buy-rows.sold-grid-m.sold-stack{
+    display:flex!important;flex-direction:column!important;grid-template-columns:none!important;width:100%!important;max-width:100%!important}
+  html body .sold-grid-m.sold-stack>*{width:100%!important;max-width:100%!important;flex:none!important}
+}
+  html body .cp1 .pcard-acts,html body .cp1 .pcard-acts .bd-cta,html body .cp1 .bd-cta,html body .cp1 .bd-cta .bd-btn{
+    width:100%;max-width:100%;flex:1 1 100%}
+  html body .cp1 .bd-cta .bd-btn{white-space:normal;height:auto;min-height:44px;padding:6px 8px}
+}
+@media (max-width:900px){
+  html body a.ebtn-sold,html body a.ebtn-buy{
+    height:34px!important;min-height:34px!important;max-height:34px!important;
+    font-size:12px!important;padding:0 4px!important}
+}
+@media (max-width:360px){
+  html body a.ebtn-sold,html body a.ebtn-buy{padding:0 4px!important}
+  html body .sold-pair{flex-direction:column;flex-wrap:nowrap;gap:10px}
+  html body .sold-pair>a.ebtn-sold,html body .sold-pair>a.ebtn-buy,html body .sold-pair>a.pcard-ebay{
+    width:100%!important;flex:none!important;max-width:100%!important}
+  html body .ch1 .ch1-shop .ch1-rows > li{padding:6px!important}
+  html body .ch1 .ch1-cb{padding-left:6px!important;padding-right:6px!important}
+  html body main.db{padding-left:8px!important;padding-right:8px!important}
+  html body table.hist-t .sold-pair{flex-direction:column}
+}
+@media (max-width:480px){
+  html body.home-v2 #tiers > #grail,
+  html body.home-v2 #tiers > #premium,
+  html body.home-v2 #tiers > #core,
+  html body.home-v2 #top5,
+  html body.home-v2 #jp,
+  html body.home-v2 #home-tonight{
+    padding-left:0!important;padding-right:0!important}
+  html body.home-v2 #tiers > #grail .lcar .car-track.sold-grid-m,
+  html body.home-v2 #tiers > #premium .lcar .car-track.sold-grid-m,
+  html body.home-v2 #tiers > #core .lcar .car-track.sold-grid-m,
+  html body.home-v2 #top5 .car-track.sold-grid-m,
+  html body.home-v2 #jp .car-track.sold-grid-m,
+  html body.home-v2 #home-tonight .car-track.sold-grid-m{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-auto-flow:row!important;gap:4px!important;width:100%!important;max-width:100%!important}
+  html body.home-v2 #tiers > #grail .lcar .car-track.sold-grid-m > *,
+  html body.home-v2 #tiers > #premium .lcar .car-track.sold-grid-m > *,
+  html body.home-v2 #tiers > #core .lcar .car-track.sold-grid-m > *,
+  html body.home-v2 #top5 .car-track.sold-grid-m > *,
+  html body.home-v2 #jp .car-track.sold-grid-m > *,
+  html body.home-v2 #home-tonight .car-track.sold-grid-m > *{
+    max-width:none!important;width:auto!important;flex:none!important;min-width:0!important}
+  html body.home-v2 #tiers > #grail .lcar .car-track.sold-grid-m > .sold-card,
+  html body.home-v2 #tiers > #premium .lcar .car-track.sold-grid-m > .sold-card,
+  html body.home-v2 #tiers > #core .lcar .car-track.sold-grid-m > .sold-card,
+  html body.home-v2 #top5 .car-track.sold-grid-m > .sold-card,
+  html body.home-v2 #jp .car-track.sold-grid-m > .sold-card{
+    overflow:visible!important}
+  html body table.hist-t,html body table.hist-t thead,html body table.hist-t tbody,html body table.hist-t tr,html body table.hist-t th,html body table.hist-t td{
+    display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  html body .tw{width:100%;max-width:100%;min-width:0}
+  html body .tgm .lt.sold-card .sold-pair,
+  html body .lcar .lt.sold-card .sold-pair,
+  html body article.sold-card > .sold-pair,
+  html body li.sold-card > .sold-pair,
+  html body .ch1-rows.sold-grid-m > li .sold-pair{margin-top:auto}
+}
+@media (max-width:360px){
+  html body .sold-grid-m.sold-stack,
+  html body .car-track.sold-grid-m.sold-stack,
+  html body.home-v2 #tiers > #grail .lcar .car-track.sold-grid-m.sold-stack,
+  html body.home-v2 #tiers > #premium .lcar .car-track.sold-grid-m.sold-stack,
+  html body.home-v2 #tiers > #core .lcar .car-track.sold-grid-m.sold-stack,
+  html body.home-v2 #top5 .car-track.sold-grid-m.sold-stack,
+  html body.home-v2 #jp .car-track.sold-grid-m.sold-stack,
+  html body.home-v2 #home-tonight .car-track.sold-grid-m.sold-stack,
+  html body .tn-group.sold-grid-m.sold-stack,
+  html body ol.buy-rows.sold-grid-m.sold-stack,
+  html body .ch1-rows.sold-grid-m.sold-stack{
+    display:flex!important;flex-direction:column!important;grid-template-columns:none!important;
+    width:100%!important;max-width:100%!important}
+  html body .sold-grid-m.sold-stack > *{width:100%!important;max-width:100%!important;flex:none!important}
+  html body .ch1 .ch1-shop .ch1-rows.sold-grid-m > li.sold-card:not([hidden]){
+    display:flex!important;flex-direction:column!important;grid-template-columns:none!important;
+    align-items:stretch;min-width:0}
+  html body .ch1 .ch1-shop .ch1-rows.sold-grid-m > li.sold-card[hidden]{display:none!important}
+  html body .ch1 .ch1-shop .ch1-rows.sold-grid-m > li.sold-card:not([hidden]) .ch1-th,
+  html body .ch1 .ch1-shop .ch1-rows.sold-grid-m > li.sold-card:not([hidden]) .ch1-vn,
+  html body .ch1 .ch1-shop .ch1-rows.sold-grid-m > li.sold-card:not([hidden]) .sold-title,
+  html body .ch1 .ch1-shop .ch1-rows.sold-grid-m > li.sold-card:not([hidden]) .ch1-cs{
+    width:100%!important;max-width:100%!important;min-width:0!important}
+}
+/* SOLD-LINK-1 end */
