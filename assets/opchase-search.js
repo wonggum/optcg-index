@@ -3,7 +3,7 @@
    Matches card number (OP05-119, op05119, 119), character / card name, variant keywords (manga, sp, wanted, winner, alt art, aa, pre-release...),
    rarity and set code. Tracked printings (with checked listings) first. Text only, no images. */
 (function () {
-  var DATA = null, LOADING = null, ROWS = null, VKP = null, VKP_L = null;
+  var DATA = null, LOADING = null, ROWS = null, VKP = null, VKP_L = null, PGROWS = null;
   var LM7 = 'No PSA 10 listed right now \u2014 raw copies below if you want to grade one yourself';
   var EPN = 'mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5339217952&customid={c}&toolid=10001&mkevt=1', REL = 'sponsored noopener';
   function vkLoad(root) {
@@ -96,6 +96,71 @@
     else if ((m = RXP.exec(q))) { b = pad(m[1], 3); if (b) k = 'P-' + b; }
     return k && NUMS[k] ? k : null;
   }
+  function alnum(s) { return norm(s).replace(/[^a-z0-9]/g, ''); }
+  function natSlug(s) { return String(s || '').replace(/\d+/g, function (d) { while (d.length < 4) d = '0' + d; return d; }); }
+  function pgBuild(d) {
+    var pg = d && d.pg, out = [];
+    if (!pg || typeof pg !== 'object' || !Array.isArray(pg.s) || !Array.isArray(pg.c)) return out;
+    pg.s.forEach(function (r) {
+      if (!r || !r[0]) return;
+      var code = r[1] || '', name = r[2] || '';
+      var w = words(code + ' ' + name).concat(joinw(name));
+      out.push({ kind: 'set', slug: r[0], name: name, code: code, alias: '', cards: 0, versions: 0, w: ' ' + w.join(' ') + ' ' });
+    });
+    pg.c.forEach(function (r) {
+      if (!r || !r[0]) return;
+      var name = r[1] || '', alias = r[4] || '';
+      var w = words(name + ' ' + alias).concat(joinw(name), joinw(alias));
+      out.push({ kind: 'char', slug: r[0], name: name, code: '', alias: alias, cards: +r[2] || 0, versions: +r[3] || 0, w: ' ' + w.join(' ') + ' ' });
+    });
+    return out;
+  }
+  function pgSearch(q) {
+    var rows = PGROWS || [], toks = norm(q).split(/\s+/).map(function (t) { return t.replace(/[^a-z0-9]/g, ''); }).filter(Boolean);
+    if (!toks.length) return [];
+    var whole = toks.join(''), hit = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], ok = true;
+      for (var k = 0; k < toks.length; k++) { if (r.w.indexOf(' ' + toks[k]) < 0) { ok = false; break; } }
+      if (!ok) continue;
+      var k1 = 1, k2 = 1;
+      if (r.kind === 'set' && (whole === alnum(r.code) || whole === alnum(r.slug))) k1 = 0;
+      if (whole === alnum(r.name) || (r.alias && whole === alnum(r.alias))) k2 = 0;
+      hit.push({ kind: r.kind, slug: r.slug, name: r.name, code: r.code, alias: r.alias, cards: r.cards, versions: r.versions, k1: k1, k2: k2, k3: r.kind === 'char' ? 0 : 1 });
+    }
+    hit.sort(function (a, b) {
+      if (a.k1 !== b.k1) return a.k1 - b.k1;
+      if (a.k2 !== b.k2) return a.k2 - b.k2;
+      if (a.k3 !== b.k3) return a.k3 - b.k3;
+      if (a.kind === 'char' && b.kind === 'char') {
+        if (a.cards !== b.cards) return b.cards - a.cards;
+        return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
+      }
+      var na = natSlug(a.slug), nb = natSlug(b.slug);
+      return na < nb ? -1 : na > nb ? 1 : 0;
+    });
+    var nc = 0, ns = 0, kept = [];
+    hit.forEach(function (r) {
+      if (r.kind === 'char') { if (nc >= 3) return; nc++; }
+      else { if (ns >= 3) return; ns++; }
+      kept.push(r);
+    });
+    return kept;
+  }
+  function pgRow(r, root) {
+    var st = 'align-self:stretch;display:flex;align-items:center;min-height:44px';
+    if (r.kind === 'set') {
+      return '<li class="dbs-r dbs-pgr"><a class="dbs-a" style="' + st + '" href="' + esc(root) + 'sets/' + esc(r.slug) + '/"><b class="dbs-id">' + esc(r.code) + '</b> <span class="dbs-n">' + esc(r.name) + '</span><span class="dbs-m">Set page · card list &amp; chase cards</span></a></li>';
+    }
+    var cards = r.cards, vers = r.versions;
+    var cardTxt = cards.toLocaleString('en-US') + ' English card' + (cards === 1 ? '' : 's');
+    var verTxt = vers.toLocaleString('en-US') + ' version' + (vers === 1 ? '' : 's');
+    return '<li class="dbs-r dbs-pgr"><a class="dbs-a" style="' + st + '" href="' + esc(root) + 'characters/' + esc(r.slug) + '/"><b class="dbs-id">Character</b> <span class="dbs-n">' + esc(r.name) + '</span><span class="dbs-m">All ' + cardTxt + ' · ' + verTxt + '</span></a></li>';
+  }
+  function pgBlock(rows, root) {
+    if (!rows.length) return '';
+    return '<p class="dbs-h"><b>Set &amp; character pages</b></p><ul class="dbs-l dbs-pg" aria-label="Set and character pages">' + rows.map(function (r) { return pgRow(r, root); }).join('') + '</ul>';
+  }
   function build(d) {
     var rows = [], vtw = d.vt.map(function (l) { var x = l; ALIAS.forEach(function (a) { if (a[0].test(l)) x += ' ' + a[1]; }); return words(x); });
     d.c.forEach(function (c) {
@@ -107,6 +172,7 @@
         rows.push({ num: num, name: nm, v: d.vt[p[0]], r: p[1] || '', s: p[2] || '', val: p[3], oc: p[4] || '', w: ' ' + w.join(' ') + ' ', nn: num.toLowerCase().replace(/[^a-z0-9]/g, ''), nw: ' ' + words(nm).join(' ') + ' ', o: rows.length });
       });
     });
+    PGROWS = pgBuild(d);
     return rows;
   }
   function load(root) {
@@ -150,7 +216,7 @@
   }
   function init(box) {
     var inp = document.getElementById(box.dataset.input); if (!inp) return;
-    var root = box.dataset.root || '', lim = +box.dataset.limit || 12, all = box.dataset.all || '', step = lim, shown = lim, t, last = '';
+    var root = box.dataset.root || '', lim = +box.dataset.limit || 12, all = '', step = lim, shown = lim, t, last = '';
     box.setAttribute('aria-live', 'polite');
     function render() {
       var q = inp.value.trim();
@@ -161,12 +227,17 @@
       load(root).then(function () {
         if (inp.value.trim() !== q) return;
         if (q !== last) { shown = lim; last = q; }
-        var res = search(q), qn = document.getElementById('qn');
+        var res = search(q), pages = pgSearch(q), qn = document.getElementById('qn');
         if (qn && box.dataset.input === 'q' && qn.dataset.zero === '1') qn.textContent = qn.textContent.replace(/\..*$/, '.') + (res.length ? ' Card Database matches are listed below.' : '');
         var nix = res.filter(function (r) { return r.val != null; }).length, href = all ? root + all + encodeURIComponent(q) : '';
-        if (!res.length) { box.innerHTML = '<p class="dbs-h"><b>In the Card Database</b> · no printing matches “' + esc(q) + '”. Try a card number (OP05-119) or a character name.</p>'; return; }
+        var pagesHtml = pgBlock(pages, root);
+        if (!res.length) {
+          if (pages.length) { box.innerHTML = pagesHtml + '<p class="dbs-h">No card printing names match “' + esc(q) + '”.</p>'; return; }
+          box.innerHTML = '<p class="dbs-h"><b>In the Card Database</b> · no printing matches “' + esc(q) + '”. Try a card number (OP05-119) or a character name.</p>';
+          return;
+        }
         var more = res.length > shown ? (href ? '<a class="dbtn dbtn-sm dbs-all" href="' + href + '">See all ' + res.length.toLocaleString() + ' in Card Database ›</a>' : '<button type="button" class="dbtn dbtn-sm dbs-more">Show more</button>') : '';
-        box.innerHTML = '<p class="dbs-h"><b>In the Card Database</b> · ' + res.length.toLocaleString() + ' printing' + (res.length === 1 ? '' : 's') + ' match' + (res.length === 1 ? 'es' : '')
+        box.innerHTML = pagesHtml + '<p class="dbs-h"><b>In the Card Database</b> · ' + res.length.toLocaleString() + ' printing' + (res.length === 1 ? '' : 's') + ' match' + (res.length === 1 ? 'es' : '')
           + (nix ? ' (' + nix + ' with checked listings)' : '') + (res.length > shown ? ', showing ' + shown : '') + '</p><ul class="dbs-l">' + res.slice(0, shown).map(function (r) { return row(r, root); }).join('') + '</ul>' + (more ? '<p class="dbs-f">' + more + '</p>' : '');
       }).catch(function () { box.innerHTML = '<p class="dbs-h">Card Database search is unavailable right now. <a href="' + root + 'sets/">Browse the Card Database</a>.</p>'; });
     }
@@ -177,6 +248,7 @@
     else if (inp.value.trim()) render();
   }
   window.OPC_DB_SEARCH = function (q) { return ROWS ? search(q) : null; };   // QA hook
+  window.OPC_DB_PAGES = function (q) { return PGROWS ? pgSearch(q).map(function (r) { return { kind: r.kind, slug: r.slug }; }) : null; };
   function go() { [].forEach.call(document.querySelectorAll('.dbs[data-input]'), init); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
