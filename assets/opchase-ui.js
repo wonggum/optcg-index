@@ -1795,3 +1795,83 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 else boot();
 window.OPC_SOLD_MARK=mark;
 })();
+
+/* NAV-UPGRADE-R1 start */
+(function(){
+  function ready(fn){
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+  function normalize(){
+    var links=document.querySelectorAll('header.site-h nav.site-nav > a');
+    for(var i=0;i<links.length;i++){
+      var a=links[i];
+      var text=(a.textContent||'').replace(/^\s+|\s+$/g,'');
+      if(text==='Ending soon') a.textContent='Ending tonight';
+      var href=a.getAttribute('href')||'';
+      if(/#ending$/.test(href)) a.setAttribute('href', href.replace(/#ending$/, '#home-tonight'));
+      text=(a.textContent||'').replace(/^\s+|\s+$/g,'');
+      if(text==='Lowest Buy It Now') a.textContent='Lowest BIN';
+    }
+  }
+  function setup(){
+    normalize();
+    var header=document.querySelector('header.site-h');
+    var nav=header && header.querySelector('nav.site-nav');
+    var hact=header && header.querySelector('.hact');
+    if(!header || !nav || !hact) return;
+    document.documentElement.classList.add('opc-nav');
+    if(!nav.id) nav.id='site-nav';
+    var btn=hact.querySelector('button.nav-toggle');
+    if(!btn){
+      btn=document.createElement('button');
+      btn.type='button';
+      btn.className='ibtn nav-toggle';
+      btn.setAttribute('aria-expanded','false');
+      btn.setAttribute('aria-controls','site-nav');
+      btn.setAttribute('aria-label','Toggle navigation menu');
+      btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="nav-toggle-bars" d="M4 7h16M4 12h16M4 17h16"/><path class="nav-toggle-x" d="M6 6l12 12M18 6L6 18"/></svg>';
+      hact.appendChild(btn);
+    }
+    function isOpen(){ return document.documentElement.classList.contains('opc-nav-open'); }
+    function setOpen(on){
+      document.documentElement.classList.toggle('opc-nav-open', on);
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if(on){
+        var first=nav.querySelector('a');
+        if(first) first.focus();
+        if(first && document.activeElement!==first){
+          requestAnimationFrame(function(){ if(isOpen()) first.focus(); });
+        }
+      }
+    }
+    function close(restore){
+      if(!isOpen()){ btn.setAttribute('aria-expanded','false'); return; }
+      setOpen(false);
+      if(restore) btn.focus();
+    }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(isOpen()) close(false);
+      else setOpen(true);
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key==='Escape' && isOpen()){ e.preventDefault(); close(true); }
+    });
+    document.addEventListener('click', function(e){
+      if(!isOpen()) return;
+      if(btn.contains(e.target) || nav.contains(e.target)) return;
+      close(false);
+    });
+    nav.addEventListener('click', function(e){
+      var a=e.target.closest && e.target.closest('a');
+      if(a && nav.contains(a)) close(false);
+    });
+    function onResize(){
+      if(window.innerWidth>=1028) close(false);
+    }
+    window.addEventListener('resize', onResize);
+  }
+  ready(setup);
+})();
+/* NAV-UPGRADE-R1 end */
