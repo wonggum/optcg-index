@@ -1,0 +1,79 @@
+# EPIC-JP-PROBE-RO -- READ-ONLY Japanese auction / broad-search probe (manual only). UNSIGNED draft for GM review.
+# Lives in wonggum/optcg-index next to listings-offbox.yml. Manual workflow_dispatch ONLY (no schedule).
+# Read-only: checks out private wonggum/opchase-pipeline main + state over SSH with the existing read deploy key
+# secrets.OPC_PIPELINE_DEPLOY_KEY (same mechanism as listings-offbox.yml lines 44-49 / 89-93; GM ruling 2026-12-23 item 1).
+# Never pushes any branch, never writes the state branch, never writes jp_listings.json, never runs build_data,
+# never pushes optcg-index. Results leave the runner only as an artifact (retention 7 days).
+name: jp-probe-ro
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Plan + read-only ledger check only (0 eBay calls)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: jp-probe-ro          # distinct from listings-offbox group "opchase-listings" (listings-offbox.yml line 18)
+  cancel-in-progress: false
+env:
+  PIPE_REPO: git@github.com:wonggum/opchase-pipeline.git
+  # GitHub ssh-ed25519 host public key, same pinned value as listings-offbox.yml line 25.
+  GH_HOSTKEY: 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
+  PYTHONDONTWRITEBYTECODE: '1'
+  EBAY_LEDGER_DAY_CAP: '3450'
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: prepare
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/jpprobe"; mkdir -p "$D"; chmod 700 "$D"
+          mkdir -p "$GITHUB_WORKSPACE/probe_out"
+          echo "PROBE_DIR=$D" >> "$GITHUB_ENV"
+      - name: checkout_pipeline_readonly
+        env:
+          PIPE_KEY: ${{ secrets.OPC_PIPELINE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          D="$PROBE_DIR"
+          K="$D/pk"; ( umask 077; printf '%s\n' "$PIPE_KEY" > "$K"; printf '%s\n' "$GH_HOSTKEY" > "$D/kh" )
+          SSHC="ssh -i $K -o IdentitiesOnly=yes -o UserKnownHostsFile=$D/kh -o StrictHostKeyChecking=yes"
+          GIT_SSH_COMMAND="$SSHC" git clone -q --depth 1 -b main "$PIPE_REPO" "$GITHUB_WORKSPACE/pipeline"
+          GIT_SSH_COMMAND="$SSHC" git clone -q --depth 1 -b state "$PIPE_REPO" "$GITHUB_WORKSPACE/pipeline_state"
+          rm -f "$K"
+          for r in pipeline pipeline_state; do
+            git -C "$GITHUB_WORKSPACE/$r" remote set-url --push origin DISABLED_READ_ONLY
+          done
+          echo "pipeline main: $(git -C "$GITHUB_WORKSPACE/pipeline" rev-parse HEAD)"
+          echo "pipeline state: $(git -C "$GITHUB_WORKSPACE/pipeline_state" rev-parse HEAD)"
+      - name: probe
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          extra=()
+          if [ "$DRY_RUN" = "true" ]; then extra+=(--dry-run); fi
+          PYTHONDONTWRITEBYTECODE=1 python3 pipeline/ws/optcg_kb/index_v1/opchase/jp/jp_probe_ro.py \
+            --pipeline-root "$GITHUB_WORKSPACE/pipeline" \
+            --state-root "$GITHUB_WORKSPACE/pipeline_state" \
+            --out "$GITHUB_WORKSPACE/probe_out" "${extra[@]}"
+      - name: upload_artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jp-probe-ro-${{ github.run_id }}
+          path: probe_out/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: cleanup
+        if: always()
+        run: |
+          rm -f "$PROBE_DIR/pk"
