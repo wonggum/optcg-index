@@ -1,0 +1,57 @@
+/* Lowest BIN page and homepage entry. Scoped to .bin-page and #top5. */
+.bin-page{max-width:1200px;margin:0 auto;padding:16px 16px 48px}
+.bin-page [hidden]{display:none!important}
+.bin-page h1{margin:8px 0 16px;font-size:28px;line-height:1.2}
+.bin-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.bin-tools input[type="search"]{flex:1 1 240px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit}
+.bin-group{display:flex;flex-wrap:wrap;gap:6px}
+.bin-group button{min-height:44px;padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.bin-group button[aria-pressed="true"]{border-color:var(--accent-border, var(--border-strong));background:var(--surface-2);font-weight:700}
+.bin-sort{display:flex;align-items:center;gap:8px;min-height:44px}
+.bin-sort select{min-height:44px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:inherit}
+.bin-meta{margin:0 0 6px;color:var(--muted);font-size:13px}
+.bin-page .paidl-new{margin:0 0 12px}
+#bin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0;align-items:stretch}
+#bin-grid>li{display:flex;min-width:0}
+.bin-card{display:flex;flex-direction:column;width:100%;min-width:0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+.bin-card .chl-ph{display:block;aspect-ratio:3/4;background:var(--surface)}
+.bin-card .chl-ph img{display:block;width:100%;height:100%;object-fit:contain;background:var(--surface)}
+.bin-body{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;flex:1 1 auto}
+.bin-card .cn{font-size:15px;font-weight:600;color:var(--text);text-decoration:none}
+.bin-card .cn span{font-weight:600}
+.bin-ver{margin:0;font-size:13px;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bin-card .sold-meta{margin:0;font-size:13px}
+.bin-card .sold-pair{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;margin-top:auto;width:100%}
+.bin-vp{display:inline-flex;align-items:center;min-height:44px;font-size:13px;color:var(--accent-text);text-decoration:none}
+.bin-more-wrap{display:flex;justify-content:center;margin:16px 0 0}
+#bin-more{min-height:44px;padding:0 18px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+#bin-empty,#bin-fallback{margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
+#bin-empty button{min-height:44px;margin-top:8px;padding:0 14px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+#bin-fallback a{display:inline-flex;align-items:center;min-height:44px;margin-right:16px}
+#bin-static{margin:12px 0 0;padding-left:18px}
+#bin-static a{color:var(--text)}
+@media (max-width:1023px){
+  #bin-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .bin-tools input[type="search"]{flex:1 1 100%}
+  .bin-group{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}
+  .bin-sort{width:100%}
+  #bin-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .bin-body{padding:8px}
+}
+#top5.sec.sec-band{padding:0;margin-top:12px}
+#top5 .bin-entry{border:1px solid var(--border);border-radius:var(--r-md);padding:6px 16px}
+#top5 .bin-entry .sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;margin-bottom:0}
+#top5 .bin-entry .sec-h>div{display:flex;align-items:baseline;gap:8px;flex-wrap:nowrap;min-width:0}
+#top5 .bin-entry h2{margin:0;line-height:1.2}
+#top5 .bin-entry-h{color:inherit;text-decoration:none}
+#top5 .bin-entry-n{margin:0;white-space:nowrap}
+#top5 .bin-entry .sec-more{min-height:44px;display:inline-flex;align-items:center;text-transform:none;letter-spacing:0;flex:none}
+#top5 .bin-entry .sec-more::after{content:none}
+#top5 .bin-entry .paidl-new{margin:2px 0 0;font-size:12px;line-height:1.3;text-align:left}
+@media (max-width:640px){
+  #top5 .bin-entry{padding:6px 12px}
+  #top5 .bin-entry .sec-h{flex-wrap:wrap}
+  #top5 .bin-entry .sec-more{font-size:12px}
+}

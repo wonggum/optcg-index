@@ -553,6 +553,7 @@ function base(){return BASE}
 function path(){try{return location.pathname||'/'}catch(e){return '/'}}
 function prefix(){
   var p=path();
+  if(p.indexOf('/lowest-bin')>=0) return 'bin_sold__';
   if(p.indexOf('/tonight')>=0) return 'tonight_sold__';
   if(p.indexOf('/characters/')>=0) return 'char_sold__';
   if(p.indexOf('/sets/')>=0) return 'set_sold__';
@@ -1812,6 +1813,7 @@ window.OPC_SOLD_MARK=mark;
       if(/#ending$/.test(href)) a.setAttribute('href', href.replace(/#ending$/, '#home-tonight'));
       text=(a.textContent||'').replace(/^\s+|\s+$/g,'');
       if(text==='Lowest Buy It Now') a.textContent='Lowest BIN';
+      if((a.textContent||'').replace(/^\s+|\s+$/g,'')==='Lowest BIN'){ a.setAttribute('href','/lowest-bin/'); if((location.pathname||'').indexOf('/lowest-bin')===0) a.setAttribute('aria-current','page'); }
     }
   }
   function setup(){
