@@ -2482,3 +2482,45 @@ html.opc-nav-open body header.site-h .nav-toggle .nav-toggle-x{display:inline}
   html.opc-nav body header.site-h nav.site-nav{transition:none}
 }
 /* NAV-UPGRADE-R1 end */
+
+/* SETPAGE-ALIGN-R1 sets index start */
+main.si1 .si1-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-5)}
+main.si1 .si1-fig{height:auto;aspect-ratio:600/838;position:relative;background:var(--img-bg)}
+main.si1 .si1-fig [data-opc-cardimg]{position:absolute;inset:0}
+main.si1 .si1-fig img{display:block;width:100%;height:100%;object-fit:contain;border-radius:0;box-shadow:none}
+main.si1 .si1-num{position:absolute;inset:0;width:auto;height:auto;border-radius:0}
+main.si1 #si1-deck .si1-c .si1-short{display:block}
+main.si1.js[data-f="all"] #si1-deck:not(.open) .si1-grid>.si1-c:nth-child(n+9){display:none}
+@media (max-width:1099px){
+  main.si1 .si1-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  main.si1 .si1-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+  main.si1 .si1-fig{height:auto}
+  main.si1 .si1-fig img{height:100%}
+  main.si1 .si1-num{width:auto;height:auto}
+}
+/* SETPAGE-ALIGN-R1 sets index end */
+/* SETPAGE-ALIGN-R1 set pages start */
+html body main.sp1{max-width:100%!important}
+main.sp1 #list .gx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1023px){
+  main.sp1 #list .gx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  main.sp1 #list .gx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+main.sp1 #list .gx-body{gap:2px;padding:8px 10px 10px}
+main.sp1 #list .gx-body .gx-id,
+main.sp1 #list .gx-body .gx-spec{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:641px){
+  main.sp1 #list .gx-body .gx-name{min-height:0}
+}
+@media (max-width:640px){
+  main.sp1 #list .gx-grid .gx-tile{align-self:start}
+  main.sp1 #list .gx-body{gap:1px;padding:6px 8px 4px}
+  main.sp1 #list .gx-body .gx-name{min-height:0}
+  main.sp1 #list .gx-body .sold-pair{padding-top:4px}
+  main.sp1 #list .gx-body .gx-lp{margin-block:-6px}
+}
+/* SETPAGE-ALIGN-R1 set pages end */
