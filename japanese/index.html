@@ -13,7 +13,7 @@
 .jp-tabs button,.jp-tiers button{padding:0 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer}
 .jp-tabs button[aria-selected="true"],.jp-tiers button[aria-pressed="true"]{border-color:var(--border-strong);background:var(--surface-2);font-weight:700}
 .jp-page input[type="search"]{flex:1 1 240px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text)}
-.jp-page select{padding:0 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text)}
+.jp-page select{padding:0 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--text);max-width:100%;min-width:0}
 .jp-tiers{display:flex;flex-wrap:wrap;gap:6px}
 .jp-meta{margin:0 0 6px;color:var(--muted);font-size:13px}
 .jp-page .paidl-new{margin:0 0 12px}
@@ -43,6 +43,8 @@
   .jp-tiers,.jp-tabs{flex-wrap:nowrap;overflow-x:auto;width:100%}
   #jp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .jp-body{padding:8px}
+  .jp-tools label{flex:1 1 100%;display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+  .jp-page select{flex:1 1 auto;min-width:0;max-width:100%}
 }
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://opchase.gg/#org","name":"OPChase","url":"https://opchase.gg/"},{"@type":"WebSite","@id":"https://opchase.gg/#website","name":"OPChase","url":"https://opchase.gg/","inLanguage":"en","publisher":{"@id":"https://opchase.gg/#org"}},{"@type":"WebPage","@id":"https://opchase.gg/japanese/#page","url":"https://opchase.gg/japanese/","name":"Japanese PSA 10 listings","isPartOf":{"@id":"https://opchase.gg/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://opchase.gg/"},{"@type":"ListItem","position":2,"name":"Japanese PSA 10","item":"https://opchase.gg/japanese/"}]}]}</script></head><body>
