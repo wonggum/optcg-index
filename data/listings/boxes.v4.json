@@ -1,6 +1,6 @@
 {
   "schema": 4,
-  "generated_at": "2026-12-24T18:19:16Z",
+  "generated_at": "2026-12-24T18:29:44Z",
   "sets": {
     "op01": {
       "code": "OP01",
@@ -683,19 +683,6 @@
       ],
       "auction": [
         {
-          "itemId": "206785898154",
-          "title": "Rip A Fist of Divine Speed Booster Box One Piece OP-11 English Factory Sealed",
-          "price": 450.0,
-          "shipping": 0.0,
-          "total": 450.0,
-          "bidCount": 0,
-          "endDate": "2026-12-28T01:28:23.000Z",
-          "image": "https://i.ebayimg.com/images/g/1sMAAeSwyjdrKc6Y/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/206785898154?_skw=One+Piece+OP11+Booster+Box+English&hash=item30256666aa:g:1sMAAeSwyjdrKc6Y",
-          "variant": "unspecified",
-          "buyingOption": "AUCTION"
-        },
-        {
           "itemId": "267881013574",
           "title": "One Piece TCG A Fist Of Divine Speed OP-11 Booster Box SEALED ENGLISH",
           "price": 560.0,
@@ -774,19 +761,6 @@
           "buyingOption": "FIXED_PRICE"
         },
         {
-          "itemId": "128255115468",
-          "title": "One Piece: OP13 Standard Booster Box (24 Packs) - Brand New Sealed",
-          "price": 220.0,
-          "shipping": 0.0,
-          "total": 220.0,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/OJgAAeSwc-1rItn4/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/128255115468?_skw=One+Piece+OP13+Booster+Box+English&hash=item1ddc99c0cc:g:OJgAAeSwc-1rItn4",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
-        },
-        {
           "itemId": "137994760691",
           "title": "One Piece: OP13 Standard Booster Box (24 Packs) - Brand New Sealed",
           "price": 250.0,
@@ -796,6 +770,19 @@
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/lhQAAeSwnFZrGJf2/s-l225.jpg",
           "url": "https://www.ebay.com/itm/137994760691?_skw=One+Piece+OP13+Booster+Box+English&hash=item202120f1f3:g:lhQAAeSwnFZrGJf2",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
+        },
+        {
+          "itemId": "880220325304",
+          "title": "One Piece: OP13 Standard Booster Box (24 Packs) - Brand New Sealed",
+          "price": 250.0,
+          "shipping": 0.0,
+          "total": 250.0,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/HX0AAeSwEWBrJpxe/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/880220325304?_skw=One+Piece+OP13+Booster+Box+English&hash=itemccf13845b8:g:HX0AAeSwEWBrJpxe",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         }
@@ -1013,19 +1000,6 @@
       "name": "OP17 The World's Strongest Warriors",
       "bin": [
         {
-          "itemId": "407421022907",
-          "title": "RIP & SHIP World's Strongest Warriors Booster Box English One Piece OP-17",
-          "price": 229.95,
-          "shipping": 0.0,
-          "total": 229.95,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/ktoAAeSw-m9rGN6J/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/407421022907?_skw=One+Piece+OP17+Booster+Box+English&hash=item5edc2f72bb:g:ktoAAeSw-m9rGN6J",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
-        },
-        {
           "itemId": "840245714319",
           "title": "Bandai One Piece Card Game OP-17 World's Strongest Warriors Booster Box SEALED",
           "price": 235.0,
@@ -1048,6 +1022,19 @@
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/FDUAAeSwjwtrJMpc/s-l225.jpg",
           "url": "https://www.ebay.com/itm/920267864385?_skw=One+Piece+OP17+Booster+Box+English&hash=itemd6443d3941:g:FDUAAeSwjwtrJMpc",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
+        },
+        {
+          "itemId": "336956901685",
+          "title": "One Piece OP-17 The World's Strongest Warriors Booster Box English Sealed",
+          "price": 248.54,
+          "shipping": 0.0,
+          "total": 248.54,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/CvUAAeSwPx1rK28X/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/336956901685?_skw=One+Piece+OP17+Booster+Box+English&hash=item4e74324935:g:CvUAAeSwPx1rK28X",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         }
@@ -1390,15 +1377,15 @@
           "buyingOption": "FIXED_PRICE"
         },
         {
-          "itemId": "407450831672",
-          "title": "RIP & SHIP One Piece English TCG Heroines Edition Vol.2 Booster Box EB05 Sealed",
-          "price": 209.95,
+          "itemId": "840245724330",
+          "title": "One Piece EB-05 Heroines Edition Vol.2 English Booster Box Sealed New",
+          "price": 210.0,
           "shipping": 0.0,
-          "total": 209.95,
+          "total": 210.0,
           "bidCount": null,
           "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/NOwAAeSwghhrKsFt/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/407450831672?_skw=One+Piece+EB05+Booster+Box+English&hash=item5eddf64b38:g:NOwAAeSwghhrKsFt",
+          "image": "https://i.ebayimg.com/images/g/GpMAAeSw7g5rLIMh/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/840245724330?_skw=One+Piece+EB05+Booster+Box+English&hash=itemc3a28c44aa:g:GpMAAeSw7g5rLIMh",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         }
@@ -1484,19 +1471,6 @@
       "name": "PRB02 Premium Booster -The Best- Vol. 2",
       "bin": [
         {
-          "itemId": "406885660848",
-          "title": "RIP & SHIP One Piece Card Game PRB-02 English Booster Box Sealed New",
-          "price": 349.95,
-          "shipping": 0.0,
-          "total": 349.95,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/zWcAAeSw--9p7UfF/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/406885660848?_skw=One+Piece+PRB02+Booster+Box+English&hash=item5ebc4678b0:g:zWcAAeSw--9p7UfF",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
-        },
-        {
           "itemId": "168561035972",
           "title": "Bandai One Piece TCG The Best Vol. 2 PRB-02 Premium Booster Box Sealed English ",
           "price": 350.0,
@@ -1519,6 +1493,19 @@
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/6ZcAAeSw9mZrC7XX/s-l225.jpg",
           "url": "https://www.ebay.com/itm/960252070518?_skw=One+Piece+PRB02+Booster+Box+English&hash=itemdf937bca76:g:6ZcAAeSw9mZrC7XX",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
+        },
+        {
+          "itemId": "137360291003",
+          "title": "Bandai One Piece TCG The Best Vol 2 Premium Booster Box PRB-02 English Sealed",
+          "price": 350.0,
+          "shipping": 6.57,
+          "total": 356.57,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/Kj8AAeSwT-FqGpfS/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/137360291003?_skw=One+Piece+PRB02+Booster+Box+English&hash=item1ffb4fb4bb:g:Kj8AAeSwT-FqGpfS",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         }
