@@ -99,16 +99,56 @@
     return wrap;
   }
 
+  function auctionMeta(row) {
+    var bids = row.bidCount;
+    var meta = (bids === 0 || bids ? String(bids) + (Number(bids) === 1 ? " bid" : " bids") : "");
+    var end = formatEnd(row.endDate);
+    if (end) meta = meta ? (meta + " · Ends " + end) : ("Ends " + end);
+    return meta;
+  }
+
   function render(root, payload) {
     var slug = slugFromPath();
     var soldQ = root.getAttribute("data-sold-q") || "";
     var slugU = slug.replace(/-/g, "_");
     var set = payload && payload.sets && payload.sets[slug];
-    if (!set) return;
+    if (!set) {
+      root.hidden = true;
+      return;
+    }
     var bins = (set.bin || []).filter(validBin);
-    if (!bins.length) return;
     var now = Date.now();
     var auctions = (set.auction || []).filter(function (r) { return validBin(r) && auctionStillOpen(r, now); });
+    if (!bins.length && !auctions.length) {
+      root.hidden = true;
+      return;
+    }
+    root.textContent = "";
+    root.appendChild(el("p", "op-boxes-paid", DISCLOSURE));
+    if (!bins.length) {
+      var gridA = el("div", "op-boxes-grid" + (auctions.length >= 2 ? "" : " is-single"));
+      gridA.appendChild(card({
+        kicker: "Ending Soonest Auction",
+        row: auctions[0],
+        meta: auctionMeta(auctions[0]),
+        soldHref: soldUrl(soldQ, "set_box_sold__" + slugU),
+        buyHref: itemUrl(auctions[0].itemId, "set_box_auc__" + slugU),
+        buyLabel: "Bid"
+      }));
+      if (auctions.length >= 2) {
+        gridA.appendChild(card({
+          kicker: "Next Ending Auction",
+          row: auctions[1],
+          meta: auctionMeta(auctions[1]),
+          soldHref: soldUrl(soldQ, "set_box_sold__" + slugU),
+          buyHref: itemUrl(auctions[1].itemId, "set_box_auc__" + slugU),
+          buyLabel: "Bid"
+        }));
+      }
+      root.appendChild(gridA);
+      root.hidden = false;
+      return;
+    }
     var left = bins[0];
     var right = null;
     var rightKind = "";
@@ -119,8 +159,6 @@
       right = bins[1];
       rightKind = "bin2";
     }
-    root.textContent = "";
-    root.appendChild(el("p", "op-boxes-paid", DISCLOSURE));
     var grid = el("div", "op-boxes-grid" + (right ? "" : " is-single"));
     grid.appendChild(card({
       kicker: "Lowest Buy Now",
@@ -135,10 +173,7 @@
       var cid = "set_box_bin__" + slugU;
       var kicker = "Next Lowest Buy Now";
       if (rightKind === "auction") {
-        var bids = right.bidCount;
-        meta = (bids === 0 || bids ? String(bids) + (Number(bids) === 1 ? " bid" : " bids") : "") ;
-        var end = formatEnd(right.endDate);
-        if (end) meta = meta ? (meta + " · Ends " + end) : ("Ends " + end);
+        meta = auctionMeta(right);
         buyLabel = "Bid";
         cid = "set_box_auc__" + slugU;
         kicker = "Ending Soonest Auction";
