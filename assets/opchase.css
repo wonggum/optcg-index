@@ -2524,3 +2524,25 @@ main.sp1 #list .gx-body .gx-spec{display:block;white-space:nowrap;overflow:hidde
   main.sp1 #list .gx-body .gx-lp{margin-block:-6px}
 }
 /* SETPAGE-ALIGN-R1 set pages end */
+/* FOOTER-CLEANUP-R1 start */
+.site-f .fw.op-ftw{grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:var(--sp-4,16px) var(--sp-6,24px);padding:var(--sp-6,24px) var(--sp-6,24px) var(--sp-6,24px);align-items:start}
+.op-ftw .op-ft-brand{display:flex;flex-direction:column;gap:6px}
+.op-ftw .op-ft-brand .logo{order:0;padding:0}
+.op-ftw .op-ft-brand .fabout{margin:0;font-size:13px;line-height:1.45;color:var(--muted);max-width:22ch}
+.op-ftw .op-ft-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--sp-3,12px) var(--sp-6,24px);max-width:720px}
+.op-ftw .op-ft-h{margin:0 0 4px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2)}
+.op-ftw .op-ft-col ul{list-style:none;margin:0;padding:0}
+.op-ftw .op-ft-col:first-child ul{columns:2;column-gap:var(--sp-6,24px)}
+.op-ftw .op-ft-col li{margin:0;break-inside:avoid}
+.op-ftw .op-ft-col a{display:inline-block;padding:3px 0;line-height:1.4;color:var(--text-2)}
+.op-ftw .op-ft-col a:hover{color:var(--text)}
+.op-ftw .op-ft-col a.rep{margin-left:0}
+.op-ftw .op-ft-legal{grid-column:1/-1;max-width:none;margin:0;padding-top:var(--sp-3,12px);border-top:1px solid var(--border);font-size:12px;line-height:1.5;color:var(--muted)}
+.op-ftw .op-ft-legal a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.op-sources{max-width:var(--maxw);margin:0 auto;padding:var(--sp-4,16px) var(--sp-6,24px) 0;font-size:12px;line-height:1.5;color:var(--muted)}
+.op-sources p{margin:0 0 4px;max-width:none}
+.op-sources a{color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.op-sources + .site-f{margin-top:var(--sp-3,12px)}
+@media (max-width:900px){.site-f .fw.op-ftw{grid-template-columns:1fr;gap:var(--sp-3,12px)}}
+@media (max-width:760px){.site-f .fw.op-ftw{padding:var(--sp-5,20px) var(--sp-4,16px) var(--sp-5,20px)}.op-ftw .op-ft-cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.op-ftw .op-ft-col:first-child ul{columns:1}.op-ftw .op-ft-col a{padding:6px 0}.op-sources{padding:var(--sp-3,12px) var(--sp-4,16px) 0}}
+/* FOOTER-CLEANUP-R1 end */
