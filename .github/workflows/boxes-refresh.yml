@@ -1,0 +1,90 @@
+# EPIC-SET-BOXES-R1 -- refresh data/listings/boxes.v4.json four times per day.
+# Shares concurrency group opchase-listings with listings-offbox.yml.
+name: boxes-refresh
+on:
+  schedule:
+    - cron: "06 5,11,17,23 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: opchase-listings
+  cancel-in-progress: false
+env:
+  PIPE_REPO: git@github.com:wonggum/opchase-pipeline.git
+  GH_HOSTKEY: 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
+  PYTHONDONTWRITEBYTECODE: '1'
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: checkout_optcg_index
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 1
+      - name: prepare
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/boxesrefresh"; mkdir -p "$D"; chmod 700 "$D"
+          echo "BOX_DIR=$D" >> "$GITHUB_ENV"
+      - name: checkout_pipeline_state
+        env:
+          PIPE_KEY: ${{ secrets.OPC_PIPELINE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          D="$BOX_DIR"
+          K="$D/pk"; ( umask 077; printf '%s\n' "$PIPE_KEY" > "$K"; printf '%s\n' "$GH_HOSTKEY" > "$D/kh" )
+          SSHC="ssh -i $K -o IdentitiesOnly=yes -o UserKnownHostsFile=$D/kh -o StrictHostKeyChecking=yes"
+          GIT_SSH_COMMAND="$SSHC" git clone -q --depth 1 -b state "$PIPE_REPO" "$GITHUB_WORKSPACE/pipeline_state"
+          echo "pipeline state: $(git -C "$GITHUB_WORKSPACE/pipeline_state" rev-parse HEAD)"
+      - name: fetch_boxes
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p data/listings
+          PYTHONDONTWRITEBYTECODE=1 python3 scripts/fetch_boxes_v4.py \
+            --ledger pipeline_state/live/ws/ebay/api/ebay_day_ledger.json \
+            --out data/listings/boxes.v4.json
+      - name: commit_ledger_state
+        if: "!cancelled()"
+        env:
+          PIPE_KEY: ${{ secrets.OPC_PIPELINE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          D="$BOX_DIR"
+          K="$D/pk"
+          SSHC="ssh -i $K -o IdentitiesOnly=yes -o UserKnownHostsFile=$D/kh -o StrictHostKeyChecking=yes"
+          cd "$GITHUB_WORKSPACE/pipeline_state"
+          git add -- live/ws/ebay/api/ebay_day_ledger.json
+          if git diff --cached --quiet; then
+            echo "ledger unchanged"
+            exit 0
+          fi
+          git -c user.name="opchase-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "boxes-refresh: update ebay_day_ledger.json"
+          GIT_SSH_COMMAND="$SSHC" git push origin HEAD:state
+      - name: commit_boxes_json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git add -- data/listings/boxes.v4.json
+          if git diff --cached --quiet; then
+            echo "boxes.v4.json unchanged"
+            exit 0
+          fi
+          git -c user.name="opchase-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "boxes-refresh: update data/listings/boxes.v4.json"
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: cleanup
+        if: always()
+        run: |
+          rm -f "${BOX_DIR:-}/pk"
