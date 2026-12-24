@@ -38,7 +38,7 @@ OAUTH_SCOPE = "https://api.ebay.com/oauth/api_scope"
 LEDGER_NAME = "ebay_day_ledger.json"
 PT = zoneinfo.ZoneInfo("America/Los_Angeles")
 BIN_FILTER = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{FIXED_PRICE},price:[90..]"
-BIN_FILTER_OP01 = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{FIXED_PRICE},price:[350..]"
+BIN_FILTER_OP01 = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{FIXED_PRICE},price:[900..]"
 AUCTION_FILTER = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{AUCTION}"
 
 SETS = [
@@ -94,6 +94,10 @@ RE_OPENED_OR_TORN = re.compile(
 RE_RIP_SHIP = re.compile(r"\brip\s*(?:&|and|n|\/|\+)?\s*ship\b", re.I)
 RE_RIP_START = re.compile(r"^\s*rip\b", re.I)
 RE_BOX_BREAK = re.compile(r"\b(?:live|box|personal)\s*break\b|\bbreak\s*live\b", re.I)
+RE_OPEN_WORD = re.compile(r"\bopen\b", re.I)
+RE_SIGNED = re.compile(r"\bsigned\b", re.I)
+RE_BULK = re.compile(r"\bbulk\b", re.I)
+RE_RESEALED = re.compile(r"\bresealed\b", re.I)
 RE_CASE = re.compile(
     r"\b(sealed\s+case|master\s+case|booster\s+case|factory\s+case|case\s+of\s+\d+|12\s+box(?:es)?|12x\s+box(?:es)?|6\s+box(?:es)?|case\s+fresh\s+case)\b|\bcase\b(?!\s*(?:protector|guard|included|free|bonus))",
     re.I,
@@ -176,6 +180,8 @@ def evaluate_box_title(title, target_code, price=None, buying_option="FIXED_PRIC
         return False, "opened_or_torn"
     if RE_RIP_SHIP.search(t) or RE_RIP_START.search(t) or RE_BOX_BREAK.search(t):
         return False, "rip_or_break"
+    if RE_OPEN_WORD.search(t) or RE_SIGNED.search(t) or RE_BULK.search(t) or RE_RESEALED.search(t):
+        return False, "open_signed_bulk_resealed"
     if RE_LOOSE_PACK.search(t):
         return False, "loose_pack"
     if RE_MULTI_OR_LOT.search(t):
@@ -261,6 +267,51 @@ def variant_for(code, title):
     return "unspecified"
 
 
+def _parse_pct(value):
+    if value is None or value == "":
+        return None
+    try:
+        return float(str(value).replace("%", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_score(value):
+    if value is None or value == "":
+        return None
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def condition_ok(item):
+    raw = item.get("condition")
+    if raw is None:
+        return False
+    text = str(raw).strip().lower()
+    return text in ("new/factory sealed", "new")
+
+
+def seller_reject_reason(item):
+    seller = item.get("seller") or {}
+    if not isinstance(seller, dict):
+        return "seller_missing"
+    pct = _parse_pct(seller.get("feedbackPercentage"))
+    score = _parse_score(seller.get("feedbackScore"))
+    if pct is None and score is None:
+        return "seller_missing"
+    if score is not None and score <= 0:
+        return "seller_zero_score"
+    if pct is not None and pct < 98.0:
+        return "seller_low_pct"
+    if score is None or score < 1:
+        return "seller_missing"
+    if pct is None or pct >= 98.0:
+        return None
+    return "seller_low_pct"
+
+
 def public_row(item, code, side):
     title = item.get("title") or ""
     item_id = extract_item_id(item)
@@ -278,6 +329,12 @@ def public_row(item, code, side):
         return None
     ok, _reason = evaluate_box_title(title, code, price, buying)
     if not ok:
+        return None
+    if not condition_ok(item):
+        return None
+    if seller_reject_reason(item):
+        return None
+    if item.get("itemGroupType") == "SELLER_DEFINED_VARIATIONS":
         return None
     opts = item.get("buyingOptions") or []
     if opts:
@@ -366,11 +423,18 @@ def build_payload(raw_by_slug):
     payload = empty_payload()
     for slug, code, name, _q, _sold in SETS:
         block = raw_by_slug.get(slug) or {}
+        bins = process_side(block.get("BIN") or block.get("bin") or [], code, "BIN")
+        auctions = process_side(block.get("AUCTION") or block.get("auction") or [], code, "AUCTION")
+        if len(bins) >= 2:
+            t0 = bins[0].get("total")
+            t1 = bins[1].get("total")
+            if isinstance(t0, (int, float)) and isinstance(t1, (int, float)) and t0 < 0.70 * t1:
+                log("[OUTLIER_WARN] %s lowest BIN total %.2f < 0.70 * next %.2f" % (slug, t0, t1))
         payload["sets"][slug] = {
             "code": code,
             "name": name,
-            "bin": process_side(block.get("BIN") or block.get("bin") or [], code, "BIN"),
-            "auction": process_side(block.get("AUCTION") or block.get("auction") or [], code, "AUCTION"),
+            "bin": bins,
+            "auction": auctions,
         }
     return payload
 
@@ -720,6 +784,8 @@ def _item(item_id, title, price, ship, image="https://i.ebayimg.com/box.jpg", bu
         "itemLocation": {"country": "US"},
         "image": {"imageUrl": image},
         "itemWebUrl": "https://www.ebay.com/itm/%s" % item_id,
+        "condition": "New/Factory Sealed",
+        "seller": {"feedbackPercentage": "100.0", "feedbackScore": 25},
     }
     if ship is None:
         row["shippingOptions"] = []
@@ -762,9 +828,46 @@ def run_self_test():
     check("no_false_strip", evaluate_box_title("One Piece OP05 Booster Box English Sealed strip wrap", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
     check("no_false_trip", evaluate_box_title("One Piece OP05 Booster Box English Sealed trip pack included", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
     check("no_false_script", evaluate_box_title("One Piece OP05 Booster Box English Sealed script logo", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
-    check("query_op01_bin_350", "price:[350..]" in bin_filter_for("op01"), bin_filter_for("op01"))
+    check("query_op01_bin_900", "price:[900..]" in bin_filter_for("op01"), bin_filter_for("op01"))
     check("query_op05_bin_90", "price:[90..]" in bin_filter_for("op05"), bin_filter_for("op05"))
     check("query_op01_auction_no_price", "price:[" not in AUCTION_FILTER, AUCTION_FILTER)
+
+    def _with(base, **kwargs):
+        row = dict(base)
+        row.update(kwargs)
+        return row
+
+    good = _item("888888888888", "One Piece OP05 Booster Box English Sealed", 200, 0)
+    check("cond_factory_sealed", public_row(_with(good, condition="New/Factory Sealed"), "OP05", "BIN") is not None, "")
+    check("cond_new", public_row(_with(good, condition="New"), "OP05", "BIN") is not None, "")
+    check("cond_new_case", public_row(_with(good, condition="  new  "), "OP05", "BIN") is not None, "")
+    check("cond_open_box_used", public_row(_with(good, condition="Open Box/Used"), "OP05", "BIN") is None, "")
+    check("cond_used", public_row(_with(good, condition="Used"), "OP05", "BIN") is None, "")
+    check("cond_unspecified", public_row(_with(good, condition="Unspecified"), "OP05", "BIN") is None, "")
+    check("cond_empty", public_row(_with(good, condition=""), "OP05", "BIN") is None, "")
+    miss = dict(good)
+    miss.pop("condition", None)
+    check("cond_missing", public_row(miss, "OP05", "BIN") is None, "")
+
+    check("seller_pct_97_9", public_row(_with(good, seller={"feedbackPercentage": "97.9", "feedbackScore": 50}), "OP05", "BIN") is None, "")
+    check("seller_pct_94_3", public_row(_with(good, seller={"feedbackPercentage": "94.3", "feedbackScore": 50}), "OP05", "BIN") is None, "")
+    check("seller_pct_88_9", public_row(_with(good, seller={"feedbackPercentage": "88.9", "feedbackScore": 50}), "OP05", "BIN") is None, "")
+    check("seller_pct_0_0", public_row(_with(good, seller={"feedbackPercentage": "0.0", "feedbackScore": 50}), "OP05", "BIN") is None, "")
+    check("seller_score_0", public_row(_with(good, seller={"feedbackPercentage": "100.0", "feedbackScore": 0}), "OP05", "BIN") is None, "")
+    check("seller_small_ok_1", public_row(_with(good, seller={"feedbackPercentage": "100.0", "feedbackScore": 1}), "OP05", "BIN") is not None, "")
+    check("seller_small_ok_3", public_row(_with(good, seller={"feedbackPercentage": "100.0", "feedbackScore": 3}), "OP05", "BIN") is not None, "")
+    check("seller_both_missing", public_row(_with(good, seller={}), "OP05", "BIN") is None, "")
+    noseller = dict(good)
+    noseller.pop("seller", None)
+    check("seller_field_missing", public_row(noseller, "OP05", "BIN") is None, "")
+
+    check("multi_variation", public_row(_with(good, itemGroupType="SELLER_DEFINED_VARIATIONS"), "OP05", "BIN") is None, "")
+
+    check("title_in_open", evaluate_box_title("One Piece OP05 In Open Booster Box English Sealed", "OP05", 200.0, "FIXED_PRICE")[0] is False, "")
+    check("title_signed", evaluate_box_title("One Piece OP05 Booster Box SIGNED By VA English", "OP05", 200.0, "FIXED_PRICE")[0] is False, "")
+    check("title_bulk", evaluate_box_title("One Piece OP05 Booster Box bulk English Sealed", "OP05", 200.0, "FIXED_PRICE")[0] is False, "")
+    check("title_resealed", evaluate_box_title("One Piece OP05 Booster Box resealed English", "OP05", 200.0, "FIXED_PRICE")[0] is False, "")
+    check("title_unopened_ok", evaluate_box_title("One Piece OP05 Booster Box unopened English Sealed", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
     check("sets_24", len(SETS) == 24, str(len(SETS)))
     check("no_standalone_eb04_slug", all(s != "eb04" for s, *_ in SETS), "eb04 slug")
     check("max_calls_48", MAX_CALLS == 48, str(MAX_CALLS))
