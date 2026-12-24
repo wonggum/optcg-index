@@ -38,6 +38,7 @@ OAUTH_SCOPE = "https://api.ebay.com/oauth/api_scope"
 LEDGER_NAME = "ebay_day_ledger.json"
 PT = zoneinfo.ZoneInfo("America/Los_Angeles")
 BIN_FILTER = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{FIXED_PRICE},price:[90..]"
+BIN_FILTER_OP01 = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{FIXED_PRICE},price:[350..]"
 AUCTION_FILTER = "itemLocationCountry:US,priceCurrency:USD,buyingOptions:{AUCTION}"
 
 SETS = [
@@ -90,6 +91,9 @@ RE_OPENED_OR_TORN = re.compile(
     r"\b(empty\s+box|box\s+only|empty\s+display|opened|open\s+box|unsealed|no\s+shrink|shrink\s+removed|without\s+shrink|teared|torn\s+shrink|torn\s+wrap|torn\s+seal|ripped\s+shrink|ripped\s+seal|damaged\s+seal|cut\s+seal|no\s+packs|without\s+packs|packs\s+removed|code\s+only)\b",
     re.I,
 )
+RE_RIP_SHIP = re.compile(r"\brip\s*(?:&|and|n|\/|\+)?\s*ship\b", re.I)
+RE_RIP_START = re.compile(r"^\s*rip\b", re.I)
+RE_BOX_BREAK = re.compile(r"\b(?:live|box|personal)\s*break\b|\bbreak\s*live\b", re.I)
 RE_CASE = re.compile(
     r"\b(sealed\s+case|master\s+case|booster\s+case|factory\s+case|case\s+of\s+\d+|12\s+box(?:es)?|12x\s+box(?:es)?|6\s+box(?:es)?|case\s+fresh\s+case)\b|\bcase\b(?!\s*(?:protector|guard|included|free|bonus))",
     re.I,
@@ -170,6 +174,8 @@ def evaluate_box_title(title, target_code, price=None, buying_option="FIXED_PRIC
         return False, "repack_or_custom"
     if RE_OPENED_OR_TORN.search(t):
         return False, "opened_or_torn"
+    if RE_RIP_SHIP.search(t) or RE_RIP_START.search(t) or RE_BOX_BREAK.search(t):
+        return False, "rip_or_break"
     if RE_LOOSE_PACK.search(t):
         return False, "loose_pack"
     if RE_MULTI_OR_LOT.search(t):
@@ -593,6 +599,12 @@ def load_mock_dir(mock_dir):
     return raw
 
 
+def bin_filter_for(slug):
+    if slug == "op01":
+        return BIN_FILTER_OP01
+    return BIN_FILTER
+
+
 def run_live(ledger_path, out_path, token_fn=None, browse_fn=None):
     gate = ledger_gate(ledger_path)
     if not gate["ok"]:
@@ -610,7 +622,7 @@ def run_live(ledger_path, out_path, token_fn=None, browse_fn=None):
     for slug, code, _name, q, _sold in SETS:
         if guard.calls >= MAX_CALLS:
             break
-        bins, bin_ok = browse_fn(token, q, BIN_FILTER, "price", guard) if guard.calls < MAX_CALLS else ([], False)
+        bins, bin_ok = browse_fn(token, q, bin_filter_for(slug), "price", guard) if guard.calls < MAX_CALLS else ([], False)
         if not bin_ok:
             fail_count += 1
         auctions, auc_ok = browse_fn(token, q, AUCTION_FILTER, "endingSoonest", guard) if guard.calls < MAX_CALLS else ([], False)
@@ -691,6 +703,10 @@ SELF_TITLE_TESTS = [
     ("One Piece OP05 OP09 Booster Box English", "OP05", 500.0, "FIXED_PRICE", False),
     ("One Piece EB04 Booster Box English Sealed", "OP15-EB04", 180.0, "FIXED_PRICE", False),
     ("One Piece OP05 Booster Box English Sealed", "OP05", 79.99, "FIXED_PRICE", False),
+    ("Rip A Fist of Divine Speed Booster Box One Piece OP-11 English Factory Sealed", "OP11", 220.0, "FIXED_PRICE", False),
+    ("RIP & SHIP World's Strongest Warriors Booster Box English One Piece OP-17", "OP17", 180.0, "FIXED_PRICE", False),
+    ("RIP & SHIP One Piece English TCG Heroines Edition Vol.2 Booster Box EB05 Sealed", "EB05", 140.0, "FIXED_PRICE", False),
+    ("RIP & SHIP One Piece Card Game PRB-02 English Booster Box Sealed New", "PRB02", 160.0, "FIXED_PRICE", False),
 ]
 
 
@@ -742,6 +758,13 @@ def run_self_test():
     ]:
         check("variant_%s" % exp, detect_op01_variant(title) == exp, title)
 
+    check("normal_box_not_killed", evaluate_box_title("One Piece TCG OP05 Awakening of the New Era Booster Box 24 Packs English Sealed", "OP05", 610.0, "FIXED_PRICE")[0] is True, "")
+    check("no_false_strip", evaluate_box_title("One Piece OP05 Booster Box English Sealed strip wrap", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
+    check("no_false_trip", evaluate_box_title("One Piece OP05 Booster Box English Sealed trip pack included", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
+    check("no_false_script", evaluate_box_title("One Piece OP05 Booster Box English Sealed script logo", "OP05", 200.0, "FIXED_PRICE")[0] is True, "")
+    check("query_op01_bin_350", "price:[350..]" in bin_filter_for("op01"), bin_filter_for("op01"))
+    check("query_op05_bin_90", "price:[90..]" in bin_filter_for("op05"), bin_filter_for("op05"))
+    check("query_op01_auction_no_price", "price:[" not in AUCTION_FILTER, AUCTION_FILTER)
     check("sets_24", len(SETS) == 24, str(len(SETS)))
     check("no_standalone_eb04_slug", all(s != "eb04" for s, *_ in SETS), "eb04 slug")
     check("max_calls_48", MAX_CALLS == 48, str(MAX_CALLS))
