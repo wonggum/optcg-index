@@ -994,7 +994,7 @@ function upgradeBuy(a, card){
   if(a.classList.contains('chl-ph') || a.classList.contains('tn-photo') || a.querySelector('img')) return;
   var text=(a.textContent||'').replace(/\s+/g,' ').trim();
   if(!text) return;
-  if(text==='Sold prices') return;
+  if(text==='Sold prices' || text==='Raw sold') return;
   if(a.closest && a.closest('.opc-raw')) {
     if((a.textContent||'').trim()!=='Shop raw copies') a.textContent='Shop raw copies';
     a.setAttribute('data-sold-up','1');
@@ -1028,7 +1028,7 @@ function upgradeBuy(a, card){
   // set_search / char_ / db_search: keep static label (Shop PSA 10). Renaming to
   // View listing makes G3 unmerged against the static parse.
   if(/_search__|_glance__/.test(cid0)){
-    if(!/^(Shop PSA 10|View listing|Bid|Buy now|See result)$/.test(text)){
+    if(!/^(Shop PSA 10|Buy raw|View listing|Bid|Buy now|See result)$/.test(text)){
       a.textContent=/PSA 10/i.test(text)?'Shop PSA 10':'Shop PSA 10';
     }
     a.setAttribute('data-sold-up','1');
@@ -1150,7 +1150,7 @@ function demoteSearchBesideLive(card){
   if(!cardHasLiveBuy(card)) return;
   [].slice.call(card.querySelectorAll('a[href*="customid="]')).forEach(function(a){
     if(!isSetCharSearch(a)) return;
-    if((a.textContent||'').replace(/\s+/g,' ').trim()!=='Shop PSA 10') a.textContent='Shop PSA 10';
+    if((a.textContent||'').replace(/\s+/g,' ').trim()!=='Shop PSA 10' && (a.textContent||'').replace(/\s+/g,' ').trim()!=='Buy raw') a.textContent='Shop PSA 10';
     if(!a.classList.contains('pcard-ebay')) a.classList.add('pcard-ebay');
     a.classList.add('d8-text');
     a.classList.remove('ebtn','ebtn-buy','ebtn-sold','ebtn-sm','ebtn-sr');
@@ -1280,7 +1280,7 @@ function syncPair(a, card){
     sold.className='ebtn-sold';
     pair.insertBefore(sold, pair.firstChild);
   }
-  if((sold.textContent||'').trim()!=='Sold prices') sold.textContent='Sold prices';
+  if((sold.textContent||'').trim()!=='Sold prices' && (sold.textContent||'').trim()!=='Raw sold') sold.textContent='Sold prices';
   styleBtn(sold);
   var sh=soldHref(nkw, cidKey);
   var cur=sold.getAttribute('href')||'';
@@ -1337,7 +1337,7 @@ function upgradeZone(z){
     var links=[].slice.call(card.querySelectorAll('a[href*="ebay."]'));
     links.forEach(function(a){
       if(a.closest('p.hs-attr')) return;
-      if((a.textContent||'').trim()==='Sold prices') return;
+      if((a.textContent||'').trim()==='Sold prices' || (a.textContent||'').trim()==='Raw sold') return;
       if(!key){
         var m=(a.getAttribute('href')||'').match(/[?&]customid=[A-Za-z0-9_]+__([A-Za-z0-9_]+)/);
         if(m){key=m[1]}
@@ -1348,7 +1348,7 @@ function upgradeZone(z){
     if(!buy){
       var existing=[].slice.call(card.querySelectorAll('a[href*="ebay.com/itm"], a[href*="ebay.com/sch"]')).filter(function(a){
         if(a.closest('p.hs-attr') || a.classList.contains('chl-ph') || a.classList.contains('tn-photo') || a.querySelector('img')) return false;
-        return (a.textContent||'').trim() && (a.textContent||'').trim()!=='Sold prices';
+        return (a.textContent||'').trim() && (a.textContent||'').trim()!=='Sold prices' && (a.textContent||'').trim()!=='Raw sold';
       });
       existing=existing.filter(function(a){ return !isD8Anchor(a); });
       if(existing.length) buy=existing[0];
@@ -1668,7 +1668,7 @@ function needsUpgrade(){
     var a=links[i];
     if(a.closest('p.hs-attr') || a.querySelector('img') || a.classList.contains('chl-ph') || a.classList.contains('tn-photo')) continue;
     var t=(a.textContent||'').replace(/\s+/g,' ').trim();
-    if(!t || t==='Sold prices') continue;
+    if(!t || t==='Sold prices' || t==='Raw sold') continue;
     var cid=((a.getAttribute('href')||'').match(/[?&]customid=([A-Za-z0-9_]+)/)||[])[1]||'';
     // D8 home_search / home_jp_search stay as plain View listing (no ebtn-buy).
     if(cid.indexOf('home_search__')===0 || cid.indexOf('home_jp_search__')===0) continue;

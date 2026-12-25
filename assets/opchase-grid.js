@@ -51,7 +51,7 @@ function pickItem(card){
 }
 function whoOf(btn){
   var a=btn&&btn.getAttribute('aria-label')||'';
-  var m=/^Shop PSA 10 for (.+) \(opens eBay\)$/.exec(a);
+  var m=/^(?:Shop PSA 10|Buy raw) for (.+) \(opens eBay\)$/.exec(a);
   if(m) return m[1];
   m=/^(?:Bid on|Buy now:) (.+) \(opens eBay\)$/.exec(a);
   return m?m[1]:'';
@@ -65,9 +65,16 @@ function restoreCard(card){
   if(!buy) return;
   var href=buy.getAttribute('data-search-href')||buy.getAttribute('href');
   var who=buy.getAttribute('data-who')||whoOf(buy);
+  var label=buy.getAttribute('data-static-label')||'';
+  if(!label){
+    label=((buy.textContent||'').replace(/\s+/g,' ').trim());
+    if(label!=='Buy raw' && label!=='Shop PSA 10') label='Shop PSA 10';
+  }
+  var aria=buy.getAttribute('data-static-aria')||'';
   buy.setAttribute('href',href);
-  buy.textContent='Shop PSA 10';
-  if(who) buy.setAttribute('aria-label','Shop PSA 10 for '+who+' (opens eBay)');
+  buy.textContent=label;
+  if(aria) buy.setAttribute('aria-label',aria);
+  else if(who) buy.setAttribute('aria-label',label+' for '+who+' (opens eBay)');
   buy.classList.add('pcard-ebay');
   buy.removeAttribute('data-auction');
   buy.removeAttribute('data-op-price');
@@ -78,6 +85,8 @@ function applyLive(card,item){
   var meta=card.querySelector('.gx-meta');
   if(!buy||!meta||!item) return;
   if(!buy.getAttribute('data-search-href')) buy.setAttribute('data-search-href',buy.getAttribute('href')||'');
+  if(!buy.getAttribute('data-static-label')) buy.setAttribute('data-static-label',(buy.textContent||'').replace(/\s+/g,' ').trim());
+  if(!buy.getAttribute('data-static-aria')) buy.setAttribute('data-static-aria',buy.getAttribute('aria-label')||'');
   var who=buy.getAttribute('data-who')||whoOf(buy);
   if(who) buy.setAttribute('data-who',who);
   var cid=(card.getAttribute('data-live-cid')||'')+'__'+(card.getAttribute('data-live-key')||'');
