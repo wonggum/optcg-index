@@ -736,7 +736,7 @@
 </div>
 <div class="sm" id="qn" aria-live="polite"></div></div>
 <div class="hp1-stats"><a href="sets/#search"><b>7,329</b><span>English printings</span></a><a href="sets/#search"><b>3,028</b><span>Cards</span></a><a href="sets/"><b>67</b><span>Sets</span></a></div></div>
-<div class="dbs" data-input="q" data-root="" data-limit="12" data-all="sets/?q=" hidden></div>
+<div class="dbs" data-input="q" data-root="" data-limit="12" hidden></div>
 </section>
 <!-- OPC:home-characters:start -->
 <section class="hp2-browse" id="home-characters" aria-labelledby="hp2-bt">
@@ -1498,7 +1498,7 @@ K.forEach(function(k){fetch("data/listings/cards/tier-"+k+".v4.json").then(funct
  var g=document.getElementById(k+"-auctions"),t=g&&g.querySelector(".car-track");if(t)new MutationObserver(q).observe(t,{childList:true,subtree:true,attributes:true,attributeFilter:["style","data-v4-live","data-v4dd","data-v4fb","data-v4ck","data-v4e"]})});
 ["opc:listings","opc:tierlab","opc:repage"].forEach(function(e){document.addEventListener(e,q)});window.addEventListener("load",q);q();
 var Q=document.getElementById("q"),B=document.getElementById("hp1-go");
-if(B&&Q)B.addEventListener("click",function(){var v=Q.value.trim();if(!v){Q.focus();return}location.href="sets/?q="+encodeURIComponent(v)});
+if(B&&Q)B.addEventListener("click",function(){var v=Q.value.trim();if(!v){Q.focus();return}});
 document.addEventListener("keydown",function(e){if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||!Q)return;var a=document.activeElement,n=a&&a.tagName;if(n==="INPUT"||n==="TEXTAREA"||n==="SELECT"||(a&&a.isContentEditable))return;e.preventDefault();Q.focus()})})();</script><script data-opc-hp2>/* HOME-POLISH-2 page-level pass: (a) image skeleton + "Photo unavailable" fallback in the 3 tiers, (b) K3 phone placeholder, (c) K4 Show all {N} {Tier} links.
  Attributes / textContent only; no href of any eBay link, campid or rel is touched. K5: character chips are plain static anchor links (no JS). */
 (function(){

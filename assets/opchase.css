@@ -2546,3 +2546,25 @@ main.sp1 #list .gx-body .gx-spec{display:block;white-space:nowrap;overflow:hidde
 @media (max-width:900px){.site-f .fw.op-ftw{grid-template-columns:1fr;gap:var(--sp-3,12px)}}
 @media (max-width:760px){.site-f .fw.op-ftw{padding:var(--sp-5,20px) var(--sp-4,16px) var(--sp-5,20px)}.op-ftw .op-ft-cols{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.op-ftw .op-ft-col:first-child ul{columns:1}.op-ftw .op-ft-col a{padding:6px 0}.op-sources{padding:var(--sp-3,12px) var(--sp-4,16px) 0}}
 /* FOOTER-CLEANUP-R1 end */
+
+/* HOME-SEARCH-IMG-R1: in-flow image search results */
+.dbs-r{align-items:flex-start}
+.dbs-a{align-items:center;gap:8px 10px}
+.dbs-tx{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0;flex:1 1 auto}
+.dbs-th{flex:0 0 auto;width:44px;height:61px;aspect-ratio:200/279;object-fit:cover;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.dbs-noimg{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;min-height:44px;padding:4px;border:1px solid var(--border);border-radius:6px;font-size:10px;line-height:1.2;text-align:center;color:var(--muted);background:var(--hover);overflow:hidden}
+.dbs-active{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.dbs-vgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.dbs-vt{display:flex;flex-direction:column;gap:6px;min-height:44px;color:var(--text);text-decoration:none}
+.dbs-vt .dbs-th,.dbs-vgrid .dbs-th{width:100%;height:auto;aspect-ratio:200/279}
+.dbs-vgrid .dbs-noimg{width:100%;min-height:120px;aspect-ratio:200/279;font-size:12px}
+.dbs-vl{font-size:var(--fs-12);line-height:1.3;color:var(--text-2);overflow-wrap:anywhere}
+@media (min-width:900px){
+  .dbs-l{grid-template-columns:1fr 1fr}
+  .dbs-vgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .dbs-th{width:48px;height:67px}
+  .dbs-noimg{width:48px;min-width:48px}
+  .dbs-vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
