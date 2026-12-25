@@ -9,6 +9,7 @@
 .gx-grid,.gx-grid.gx-top{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 .gx-tile{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
+.gx-tile[hidden]{display:none!important}
 .gx-tile:hover{border-color:var(--border-strong)}
 .gx-fig{display:block;position:relative;width:100%;aspect-ratio:600/838;background:var(--img-bg)}
 .gx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:pointer}
