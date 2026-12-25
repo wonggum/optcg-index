@@ -1,0 +1,15 @@
+{
+  "name": "OPChase — One Piece PSA 10",
+  "short_name": "OPChase",
+  "description": "English & Japanese One Piece Card Game PSA 10 listings, version guides, and sealed booster boxes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0d11",
+  "theme_color": "#fbfbfa",
+  "icons": [
+    {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
