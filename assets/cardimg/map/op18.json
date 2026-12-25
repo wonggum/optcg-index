@@ -308,6 +308,14 @@
         "sha256": "cfd82cd702cd358ef90b9ada0adce050da899c33017ed31b80d3c833f85f6a1e",
         "src": "assets/cardimg/op18/OP18-031.webp",
         "w": 600
+      },
+      "p-OP18-031_tcgp712893": {
+        "alt": "Nico Robin OP18-031 Version 3 (SR) official card image",
+        "entry_id": "OP18-031_p2",
+        "h": 838,
+        "sha256": "1a5532aeeaa08e083bc1b434070e956ea339c86f4a7bc8a2fb214ef0a25a29e8",
+        "src": "assets/cardimg/op18/OP18-031_p2.webp",
+        "w": 600
       }
     },
     "card/op18-032/": {
@@ -1188,6 +1196,14 @@
         "sha256": "ab447278a03ebbbf4531f6f8a296703ef76606969bbd240f95b455d69f6769db",
         "src": "assets/cardimg/op18/OP18-119.webp",
         "w": 600
+      },
+      "p-OP18-119_tcgp712890": {
+        "alt": "Saint Shamrock OP18-119 Version 3 (SEC) official card image",
+        "entry_id": "OP18-119_p2",
+        "h": 838,
+        "sha256": "9bef28dd1119313ca23e4153cec6ac563a099c642ecacb040a423c3b0875af32",
+        "src": "assets/cardimg/op18/OP18-119_p2.webp",
+        "w": 600
       }
     }
   },
@@ -1195,45 +1211,49 @@
     "list": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
     "rows": {
       "1": {
-        "alt": "Nico Robin OP18-031 Version 2 (SR) official card image",
-        "entry_id": "OP18-031_p1",
+        "alt": "Nico Robin OP18-031 Version 3 (SR) official card image",
+        "entry_id": "OP18-031_p2",
         "h": 838,
-        "href": "../../card/op18-031/#p-OP18-031_tcgp712893",
-        "sha256": "c6ae1e364d674046f3d92086bac06da4b1857ffc85b74c24aa83245e6fcbf370",
-        "src": "assets/cardimg/op18/OP18-031_p1.webp",
-        "w": 600
+        "sha256": "1a5532aeeaa08e083bc1b434070e956ea339c86f4a7bc8a2fb214ef0a25a29e8",
+        "src": "assets/cardimg/op18/OP18-031_p2.webp",
+        "w": 600,
+        "href": "../../card/op18-031/#p-OP18-031_tcgp712893"
       },
       "2": {
-        "alt": "Saint Gunko OP18-060 Version 2 (L) official card image",
-        "entry_id": "OP18-060_p1",
+        "alt": "Saint Gunko OP18-060 Version 3 (L) official card image",
+        "entry_id": "OP18-060_p2",
         "h": 838,
-        "href": "../../card/op18-060/#p-OP18-060_tcgp718690",
-        "sha256": "2650612125c80764f04deefd902b474ba3a83ac11275f8a9d1b2cae4f7a208d8",
-        "src": "assets/cardimg/op18/OP18-060_p1.webp",
-        "w": 600
+        "sha256": "a13c700b0d8f3538d5156019e77005431111a50f0f29cdd77b7d7a36adcbcd0e",
+        "src": "assets/cardimg/op18/OP18-060_p2.webp",
+        "w": 600,
+        "href": "../../card/op18-060/"
       },
       "3": {
-        "alt": "Saint Gunko OP18-065 Version 2 (SR) official card image",
-        "entry_id": "OP18-065_p1",
+        "alt": "Saint Gunko OP18-065 Version 3 (SR) official card image",
+        "entry_id": "OP18-065_p2",
         "h": 838,
-        "href": "../../card/op18-065/#p-OP18-065",
-        "sha256": "6ddeaf99eba5d9fb2a4d63389ab3e78f04142331cd7d3007600c29a905409fe0",
-        "src": "assets/cardimg/op18/OP18-065_p1.webp",
-        "w": 600
+        "sha256": "1c2a8550d3eef4fc60ac661bea74edb5057d10ce30fef93eb947322da936835f",
+        "src": "assets/cardimg/op18/OP18-065_p2.webp",
+        "w": 600,
+        "href": "../../card/op18-065/"
       },
       "4": {
-        "alt": "Saint Shamrock OP18-119 Version 2 (SEC) official card image",
-        "entry_id": "OP18-119_p1",
+        "alt": "Saint Shamrock OP18-119 Version 3 (SEC) official card image",
+        "entry_id": "OP18-119_p2",
         "h": 838,
-        "href": "../../card/op18-119/#p-OP18-119_tcgp712890",
-        "sha256": "ae35135b2a7c3541095d06b00da42fa2be5e5daffd4201b3d20284079ff85b63",
-        "src": "assets/cardimg/op18/OP18-119_p1.webp",
-        "w": 600
+        "sha256": "9bef28dd1119313ca23e4153cec6ac563a099c642ecacb040a423c3b0875af32",
+        "src": "assets/cardimg/op18/OP18-119_p2.webp",
+        "w": 600,
+        "href": "../../card/op18-119/#p-OP18-119_tcgp712890"
       },
       "5": {
+        "alt": "Franky OP18-021 Version 2 (L) official card image",
         "entry_id": "OP18-021_p1",
-        "href": "../../card/op18-021/#p-OP18-021_tcgp712888",
-        "note": "text_card: OP18-021 product/ URL is normal art, not confirmed Leader Alt (GM F1)"
+        "h": 838,
+        "sha256": "9c4a70e9e1985b7a4fdfae68b88f83ffc3fae91053aa6d961796a033284f2c1d",
+        "src": "assets/cardimg/op18/OP18-021_p1.webp",
+        "w": 600,
+        "href": "../../card/op18-021/"
       },
       "6": {
         "alt": "Monkey.D.Luffy OP18-118 Version 1 (SEC) official card image",
