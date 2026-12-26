@@ -1,6 +1,6 @@
 {
   "schema": 4,
-  "generated_at": "2026-12-26T02:54:57Z",
+  "generated_at": "2026-12-26T11:37:07Z",
   "sets": {
     "op01": {
       "code": "OP01",
@@ -134,32 +134,6 @@
       ],
       "auction": [
         {
-          "itemId": "801066621837",
-          "title": "ONE PIECE ENGLISH PARAMOUNT WAR OP-02 PRE-ERRATA RED BOTTOM BOOSTER BOX (SEALED)",
-          "price": 410.0,
-          "shipping": null,
-          "total": null,
-          "bidCount": 0,
-          "endDate": "2026-12-26T03:17:33.000Z",
-          "image": "https://i.ebayimg.com/images/g/A~oAAeSwa6xrCuQr/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/801066621837?_skw=One+Piece+OP02+Booster+Box+English&hash=itemba834a9b8d:g:A~oAAeSwa6xrCuQr",
-          "variant": "unspecified",
-          "buyingOption": "AUCTION"
-        },
-        {
-          "itemId": "801066623461",
-          "title": "ONE PIECE ENGLISH PARAMOUNT WAR OP-02 PRE-ERRATA RED BOTTOM BOOSTER BOX (SEALED)",
-          "price": 400.0,
-          "shipping": null,
-          "total": null,
-          "bidCount": 0,
-          "endDate": "2026-12-26T03:18:23.000Z",
-          "image": "https://i.ebayimg.com/images/g/FHgAAeSw~PlrCuOA/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/801066623461?_skw=One+Piece+OP02+Booster+Box+English&hash=itemba834aa1e5:g:FHgAAeSw~PlrCuOA",
-          "variant": "unspecified",
-          "buyingOption": "AUCTION"
-        },
-        {
           "itemId": "900177729027",
           "title": "ONE PIECE ENGLISH PARAMOUNT WAR OP-02 RED BOTTOM BOOSTER BOX SEALED",
           "price": 399.99,
@@ -169,6 +143,32 @@
           "endDate": "2026-12-27T00:00:01.000Z",
           "image": "https://i.ebayimg.com/images/g/h8sAAeSwFuJq3QF1/s-l225.jpg",
           "url": "https://www.ebay.com/itm/900177729027?_skw=One+Piece+OP02+Booster+Box+English&hash=itemd196c61603:g:h8sAAeSwFuJq3QF1",
+          "variant": "unspecified",
+          "buyingOption": "AUCTION"
+        },
+        {
+          "itemId": "407441364150",
+          "title": "Bandai One Piece Card Game Paramount War OP-02 English Booster Box 24 Packs",
+          "price": 305.0,
+          "shipping": 18.0,
+          "total": 323.0,
+          "bidCount": 19,
+          "endDate": "2026-12-28T02:00:02.000Z",
+          "image": "https://i.ebayimg.com/images/g/LqgAAeSw99NrJPYx/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/407441364150?_skw=One+Piece+OP02+Booster+Box+English&hash=item5edd65d4b6:g:LqgAAeSw99NrJPYx",
+          "variant": "unspecified",
+          "buyingOption": "AUCTION"
+        },
+        {
+          "itemId": "257909834535",
+          "title": "Bandai One Piece Card Game Paramount War Booster Box English OP-02 2023",
+          "price": 475.0,
+          "shipping": null,
+          "total": null,
+          "bidCount": 0,
+          "endDate": "2026-12-29T01:54:46.000Z",
+          "image": "https://i.ebayimg.com/images/g/-mkAAeSwUxlrDiiI/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/257909834535?_skw=One+Piece+OP02+Booster+Box+English&hash=item3c0c9fc327:g:-mkAAeSwUxlrDiiI",
           "variant": "unspecified",
           "buyingOption": "AUCTION"
         }
@@ -181,9 +181,9 @@
         {
           "itemId": "800739426808",
           "title": "Sealed & Dinged Pillars of Strength Booster Box OP-03 One Piece -Kid Icarus-",
-          "price": 469.99,
+          "price": 409.99,
           "shipping": 0.0,
-          "total": 469.99,
+          "total": 409.99,
           "bidCount": null,
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/ccgAAeSw-bxqvU~6/s-l225.jpg",
@@ -219,32 +219,6 @@
         }
       ],
       "auction": [
-        {
-          "itemId": "801066625721",
-          "title": "One Piece OP-03 Pillars of Strength Booster Box (ENGLISH)",
-          "price": 390.0,
-          "shipping": null,
-          "total": null,
-          "bidCount": 0,
-          "endDate": "2026-12-26T03:19:13.000Z",
-          "image": "https://i.ebayimg.com/images/g/peUAAeSwuxBq-nc2/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/801066625721?_skw=One+Piece+OP03+Booster+Box+English&hash=itemba834aaab9:g:peUAAeSwuxBq-nc2",
-          "variant": "unspecified",
-          "buyingOption": "AUCTION"
-        },
-        {
-          "itemId": "801066627288",
-          "title": "One Piece OP-03 Pillars of Strength Booster Box (ENGLISH) - FACTORY SEALED NEW",
-          "price": 400.0,
-          "shipping": null,
-          "total": null,
-          "bidCount": 0,
-          "endDate": "2026-12-26T03:20:04.000Z",
-          "image": "https://i.ebayimg.com/images/g/O-4AAeSwSitrCuTv/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/801066627288?_skw=One+Piece+OP03+Booster+Box+English&hash=itemba834ab0d8:g:O-4AAeSwSitrCuTv",
-          "variant": "unspecified",
-          "buyingOption": "AUCTION"
-        },
         {
           "itemId": "257909841073",
           "title": "Bandai One Piece Card Game Pillars of Strength OP-03 Booster Box English",
@@ -1175,6 +1149,19 @@
           "endDate": "2026-12-28T13:37:21.000Z",
           "image": "https://i.ebayimg.com/images/g/dpsAAeSwI9BrKStO/s-l225.jpg",
           "url": "https://www.ebay.com/itm/820508948994?_skw=One+Piece+OP18+Booster+Box+English&hash=itembf0a24fa02:g:dpsAAeSwI9BrKStO",
+          "variant": "unspecified",
+          "buyingOption": "AUCTION"
+        },
+        {
+          "itemId": "366904488956",
+          "title": "One Piece TCG The Dominance of God Booster Box Factory Sealed OP-18 English",
+          "price": 0.99,
+          "shipping": 16.0,
+          "total": 16.99,
+          "bidCount": 1,
+          "endDate": "2027-01-05T03:40:01.000Z",
+          "image": "https://i.ebayimg.com/images/g/a1AAAeSwO4JrLozE/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/366904488956?_skw=One+Piece+OP18+Booster+Box+English&hash=item556d3633fc:g:a1AAAeSwO4JrLozE",
           "variant": "unspecified",
           "buyingOption": "AUCTION"
         }
