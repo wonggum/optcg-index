@@ -18,7 +18,35 @@
 @media (max-width:640px){
   .op-boxes-grid{grid-template-columns:minmax(0,1fr);gap:10px}
   .op-boxes-grid.is-single{max-width:none}
-  .op-box-media{height:148px}
+  .op-box-media{height:220px}
   .op-box-actions{gap:8px}
   .op-box-actions a{min-height:40px;font-size:13px;padding:0 8px}
+}
+
+@media not all and (max-width:640px){
+  .op-boxes-grid.is-single{grid-template-columns:minmax(0,560px);max-width:560px}
+  .op-box-card{--box-frame:240px;display:grid;grid-template-columns:var(--box-frame) minmax(0,1fr);grid-template-rows:auto 1fr auto;padding:12px}
+  .op-box-media{grid-column:1;grid-row:1 / 4;width:var(--box-frame);height:var(--box-frame);margin:0;align-self:center}
+  .op-box-media img{width:100%;height:100%;object-fit:contain}
+  .op-box-kicker{grid-column:2;grid-row:1;padding:2px 0 8px 16px;overflow-wrap:anywhere}
+  .op-box-body{grid-column:2;grid-row:2;padding:0 0 0 16px;overflow-wrap:anywhere}
+  .op-box-actions{grid-column:2;grid-row:3;padding:12px 0 0 16px;align-self:end}
+  .sp1-intro img[src^="../../guides/img/"][src$="-box.webp"]{display:block;width:100%;max-width:360px!important;height:auto;margin:0 auto}
+}
+/* Narrow tablets: one horizontal card per row so both buttons remain side by side. */
+@media (min-width:641px) and (max-width:899px){
+  .op-boxes-grid{grid-template-columns:minmax(0,1fr)}
+  .op-boxes-grid:not(.is-single) .op-box-card{--box-frame:220px}
+}
+@media (min-width:900px) and (max-width:1023px){
+  .op-boxes-grid:not(.is-single) .op-box-card{--box-frame:180px;padding:10px}
+}
+@media (min-width:1024px) and (max-width:1199px){
+  .op-boxes-grid:not(.is-single) .op-box-card{--box-frame:220px}
+}
+@media (min-width:900px) and (max-width:1099px){
+  .op-boxes-grid:not(.is-single) .op-box-kicker{padding-left:10px}
+  .op-boxes-grid:not(.is-single) .op-box-body{padding-left:10px}
+  .op-boxes-grid:not(.is-single) .op-box-actions{padding-left:10px;gap:6px}
+  .op-boxes-grid:not(.is-single) .op-box-actions a{padding:0 4px;flex:1 1 auto}
 }

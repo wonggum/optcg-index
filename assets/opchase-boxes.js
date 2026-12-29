@@ -79,7 +79,25 @@
     wrap.appendChild(el("p", "op-box-kicker", opts.kicker));
     var media = el("div", "op-box-media");
     var img = document.createElement("img");
-    if (httpsUrl(opts.row.image)) img.src = opts.row.image;
+    if (httpsUrl(opts.row.image)) {
+      var originalImage = opts.row.image;
+      var largeImage = originalImage;
+      if (/^https:\/\/i\.ebayimg\.com\//.test(originalImage)) {
+        largeImage = originalImage.replace(/\/s-l\d+\.(jpg|jpeg|png|webp)/, function (match, ext) {
+          return "/s-l500." + ext;
+        });
+      }
+      if (largeImage !== originalImage) {
+        var fellBack = false;
+        img.onerror = function () {
+          if (fellBack) return;
+          fellBack = true;
+          img.onerror = null;
+          img.src = originalImage;
+        };
+      }
+      img.src = largeImage;
+    }
     img.alt = opts.row.title || "Sealed booster box";
     img.loading = "lazy";
     media.appendChild(img);
