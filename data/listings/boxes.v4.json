@@ -1,6 +1,6 @@
 {
   "schema": 4,
-  "generated_at": "2026-12-30T12:44:14Z",
+  "generated_at": "2026-12-30T22:45:26Z",
   "sets": {
     "op01": {
       "code": "OP01",
@@ -22,9 +22,9 @@
         {
           "itemId": "128148832699",
           "title": "One Piece Romance Dawn Booster Box English Sealed White Bottom OP-01 W/ Acrylic",
-          "price": 1279.99,
+          "price": 1224.99,
           "shipping": 20.0,
-          "total": 1299.99,
+          "total": 1244.99,
           "bidCount": null,
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/jGkAAeSwPQJq2O4r/s-l225.jpg",
@@ -50,10 +50,10 @@
         {
           "itemId": "960344672544",
           "title": "One Piece TCG OP-01 Romance Dawn White Bottom Booster Box with Acrylic Case",
-          "price": 830.0,
+          "price": 960.0,
           "shipping": null,
           "total": null,
-          "bidCount": 15,
+          "bidCount": 22,
           "endDate": "2026-12-30T23:12:38.000Z",
           "image": "https://i.ebayimg.com/images/g/yDwAAeSwdOxrLFUS/s-l225.jpg",
           "url": "https://www.ebay.com/itm/960344672544?_skw=One+Piece+OP01+Booster+Box+English&hash=itemdf9900c920:g:yDwAAeSwdOxrLFUS",
@@ -312,19 +312,6 @@
       "name": "OP05 Awakening of the New Era",
       "bin": [
         {
-          "itemId": "820344394109",
-          "title": "One Piece OP-05 Awakening of the New Era Booster Box - English",
-          "price": 900.0,
-          "shipping": 0.0,
-          "total": 900.0,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/MqMAAeSwAbVq9OrA/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/820344394109?_skw=One+Piece+OP05+Booster+Box+English&hash=itembf0056117d:g:MqMAAeSwAbVq9OrA",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
-        },
-        {
           "itemId": "267856386769",
           "title": "ONE PIECE TCG AWAKENING OF THE NEW ERA (OP-05) BOOSTER BOX",
           "price": 910.0,
@@ -349,6 +336,19 @@
           "url": "https://www.ebay.com/itm/840197984995?_skw=One+Piece+OP05+Booster+Box+English&hash=itemc39fb3d2e3:g:4koAAeSwOuRrFdJ1",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
+        },
+        {
+          "itemId": "128236265417",
+          "title": "Bandai One Piece Ccg OP-05 Awakening of the New Era Booster Box 24 Packs",
+          "price": 950.0,
+          "shipping": 0.0,
+          "total": 950.0,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/QGgAAeSw-zBrFSmt/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/128236265417?_skw=One+Piece+OP05+Booster+Box+English&hash=item1ddb7a1fc9:g:QGgAAeSw-zBrFSmt",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
         }
       ],
       "auction": [
@@ -366,28 +366,15 @@
           "buyingOption": "AUCTION"
         },
         {
-          "itemId": "377774705137",
-          "title": "2023 One Piece English OP-05 Awakening New Era Factory Sealed Booster Box (A)",
-          "price": 5.5,
-          "shipping": 14.95,
-          "total": 20.45,
-          "bidCount": 4,
-          "endDate": "2027-01-03T14:16:50.000Z",
-          "image": "https://i.ebayimg.com/images/g/yhoAAeSwUfdrBy14/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/377774705137?_skw=One+Piece+OP05+Booster+Box+English&hash=item57f52089f1:g:yhoAAeSwUfdrBy14",
-          "variant": "unspecified",
-          "buyingOption": "AUCTION"
-        },
-        {
-          "itemId": "128275902537",
-          "title": "2023 One Piece English OP-05 Awakening New Era Factory Sealed Booster Box (B)",
-          "price": 26.0,
-          "shipping": 14.95,
-          "total": 40.95,
-          "bidCount": 4,
-          "endDate": "2027-01-03T14:17:23.000Z",
-          "image": "https://i.ebayimg.com/images/g/yhoAAeSwUfdrBy14/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/128275902537?_skw=One+Piece+OP05+Booster+Box+English&hash=item1dddd6f049:g:yhoAAeSwUfdrBy14",
+          "itemId": "801093582910",
+          "title": "2023 One Piece English OP-05 Awakening New Era Booster Box FACTORY SEALED",
+          "price": 810.0,
+          "shipping": 18.0,
+          "total": 828.0,
+          "bidCount": 20,
+          "endDate": "2027-01-05T03:27:01.000Z",
+          "image": "https://i.ebayimg.com/images/g/RtoAAeSww8RrMslr/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/801093582910?_skw=One+Piece+OP05+Booster+Box+English&hash=itemba84e6003e:g:RtoAAeSww8RrMslr",
           "variant": "unspecified",
           "buyingOption": "AUCTION"
         }
@@ -546,10 +533,10 @@
         {
           "itemId": "366906693164",
           "title": "One Piece Two Legends Booster Box New Sealed OP08",
-          "price": 117.5,
+          "price": 152.5,
           "shipping": 10.0,
-          "total": 127.5,
-          "bidCount": 13,
+          "total": 162.5,
+          "bidCount": 16,
           "endDate": "2027-01-03T02:30:01.000Z",
           "image": "https://i.ebayimg.com/images/g/5BEAAeSwA65qvuCc/s-l225.jpg",
           "url": "https://www.ebay.com/itm/366906693164?_skw=One+Piece+OP08+Booster+Box+English&hash=item556d57d62c:g:5BEAAeSwA65qvuCc",
@@ -617,15 +604,15 @@
       ],
       "auction": [
         {
-          "itemId": "377775688664",
+          "itemId": "377778705843",
           "title": "One Piece - Emperors in the New World Booster Box OP-09 English Factory Sealed",
           "price": 450.0,
           "shipping": 35.0,
           "total": 485.0,
           "bidCount": 0,
-          "endDate": "2026-12-30T21:27:59.000Z",
+          "endDate": "2027-01-06T21:28:09.000Z",
           "image": "https://i.ebayimg.com/images/g/-OEAAeSwMBRrNCU-/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/377775688664?_skw=One+Piece+OP09+Booster+Box+English&hash=item57f52f8bd8:g:-OEAAeSwMBRrNCU-",
+          "url": "https://www.ebay.com/itm/377778705843?_skw=One+Piece+OP09+Booster+Box+English&hash=item57f55d95b3:g:-OEAAeSwMBRrNCU-",
           "variant": "unspecified",
           "buyingOption": "AUCTION"
         }
@@ -756,19 +743,6 @@
       "name": "OP12 Legacy of the Master",
       "bin": [
         {
-          "itemId": "257923528584",
-          "title": "Legacy of the Master Booster Box One Piece OP-12 English Factory Sealed Bandai",
-          "price": 255.0,
-          "shipping": 0.0,
-          "total": 255.0,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/pUAAAeSw5YVrNAuq/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/257923528584?_skw=One+Piece+OP12+Booster+Box+English&hash=item3c0d70b788:g:pUAAAeSw5YVrNAuq",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
-        },
-        {
           "itemId": "128197031463",
           "title": "One Piece OP-12 Legacy of the Master English Sealed Booster Box",
           "price": 255.0,
@@ -791,6 +765,19 @@
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/kOQAAeSwcG9q2~NV/s-l225.jpg",
           "url": "https://www.ebay.com/itm/820271040951?_skw=One+Piece+OP12+Booster+Box+English&hash=itembefbf6c9b7:g:kOQAAeSwcG9q2~NV",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
+        },
+        {
+          "itemId": "128266781010",
+          "title": "Bandai One Piece Card Game Legacy of the Master OP-12 Booster Box English 24 Pks",
+          "price": 275.0,
+          "shipping": 7.95,
+          "total": 282.95,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/~pUAAeSwH8drK~7D/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/128266781010?_skw=One+Piece+OP12+Booster+Box+English&hash=item1ddd4bc152:g:~pUAAeSwH8drK~7D",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         }
@@ -823,8 +810,8 @@
           "total": 394.99,
           "bidCount": null,
           "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/aQoAAeSwgOBrMyVM/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/128276695347?_skw=One+Piece+OP13+Booster+Box+English&hash=item1ddde30933:g:aQoAAeSwgOBrMyVM",
+          "image": "https://i.ebayimg.com/images/g/nZAAAeSw6eprNQg4/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/128276695347?_skw=One+Piece+OP13+Booster+Box+English&hash=item1ddde30933:g:nZAAAeSw6eprNQg4",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         },
@@ -859,10 +846,10 @@
         {
           "itemId": "801096821703",
           "title": "Bandai Namco One Piece Card Game OP-13 Carrying On His Will Booster Box ENG",
-          "price": 2.25,
+          "price": 152.5,
           "shipping": null,
           "total": null,
-          "bidCount": 3,
+          "bidCount": 5,
           "endDate": "2027-01-05T19:22:08.000Z",
           "image": "https://i.ebayimg.com/images/g/DdEAAeSw4GlrNAhC/s-l225.jpg",
           "url": "https://www.ebay.com/itm/801096821703?_skw=One+Piece+OP13+Booster+Box+English&hash=itemba85176bc7:g:DdEAAeSw4GlrNAhC",
@@ -936,6 +923,19 @@
       "name": "OP15-EB04 Adventure on Kami's Island",
       "bin": [
         {
+          "itemId": "128275118283",
+          "title": "One Piece TCG: [OP-15] Adventure on Kamis Island Booster Box EB04 English",
+          "price": 219.99,
+          "shipping": 8.0,
+          "total": 227.99,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/VgsAAeSwWH5rMyeE/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/128275118283?_skw=One+Piece+OP15+Booster+Box+English&hash=item1dddcaf8cb:g:VgsAAeSwWH5rMyeE",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
+        },
+        {
           "itemId": "117538462891",
           "title": "One Piece TCG OP15-EB04 Adventure On Kami's Island Booster Box Sealed 24 Packs",
           "price": 224.99,
@@ -945,19 +945,6 @@
           "endDate": null,
           "image": "https://i.ebayimg.com/images/g/mnwAAeSw9GBrBJre/s-l225.jpg",
           "url": "https://www.ebay.com/itm/117538462891?_skw=One+Piece+OP15+Booster+Box+English&hash=item1b5dd69cab:g:mnwAAeSw9GBrBJre",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
-        },
-        {
-          "itemId": "128275118283",
-          "title": "One Piece TCG: [OP-15] Adventure on Kamis Island Booster Box EB04 English",
-          "price": 222.99,
-          "shipping": 8.0,
-          "total": 230.99,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/VgsAAeSwWH5rMyeE/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/128275118283?_skw=One+Piece+OP15+Booster+Box+English&hash=item1dddcaf8cb:g:VgsAAeSwWH5rMyeE",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         },
@@ -996,6 +983,19 @@
       "name": "OP16 The Time of Battle",
       "bin": [
         {
+          "itemId": "287825433633",
+          "title": "The Time of Battle Booster Box - OP16 Sealed English One Piece TCG",
+          "price": 144.0,
+          "shipping": 8.0,
+          "total": 152.0,
+          "bidCount": null,
+          "endDate": null,
+          "image": "https://i.ebayimg.com/images/g/p3gAAeSwsOhrNWF1/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/287825433633?_skw=One+Piece+OP16+Booster+Box+English&hash=item4303bb9421:g:p3gAAeSwsOhrNWF1",
+          "variant": "unspecified",
+          "buyingOption": "FIXED_PRICE"
+        },
+        {
           "itemId": "188407834638",
           "title": "OP16 The Time of Battle One Piece Booster Box ENGLISH SEALED",
           "price": 184.88,
@@ -1020,19 +1020,6 @@
           "url": "https://www.ebay.com/itm/801061121481?_skw=One+Piece+OP16+Booster+Box+English&hash=itemba82f6adc9:g:NHoAAeSwrjNrJqOk",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
-        },
-        {
-          "itemId": "840233214414",
-          "title": "One Piece OP-16 The Time of Battle English Booster Box Sealed, Ships Free",
-          "price": 185.0,
-          "shipping": 0.0,
-          "total": 185.0,
-          "bidCount": null,
-          "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/15sAAeSwWf9rG2Xj/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/840233214414?_skw=One+Piece+OP16+Booster+Box+English&hash=itemc3a1cd61ce:g:15sAAeSwWf9rG2Xj",
-          "variant": "unspecified",
-          "buyingOption": "FIXED_PRICE"
         }
       ],
       "auction": [
@@ -1052,10 +1039,10 @@
         {
           "itemId": "147748660506",
           "title": "One Piece OP-16 The Time of Battle Booster Box English Sealed 24 Packs",
-          "price": 75.0,
+          "price": 77.0,
           "shipping": null,
           "total": null,
-          "bidCount": 2,
+          "bidCount": 3,
           "endDate": "2027-01-04T02:30:01.000Z",
           "image": "https://i.ebayimg.com/images/g/y-sAAeSwM-NrM895/s-l225.jpg",
           "url": "https://www.ebay.com/itm/147748660506?_skw=One+Piece+OP16+Booster+Box+English&hash=item226681a51a:g:y-sAAeSwM-NrM895",
@@ -1065,10 +1052,10 @@
         {
           "itemId": "940203579230",
           "title": "ONE PIECE THE TIME OF BATTLE FACTORY SEALED BOOSTER BOX OP16 24 PACKS Q8360",
-          "price": 1.0,
+          "price": 4.25,
           "shipping": 6.0,
-          "total": 7.0,
-          "bidCount": 1,
+          "total": 10.25,
+          "bidCount": 3,
           "endDate": "2027-01-06T01:01:00.000Z",
           "image": "https://i.ebayimg.com/images/g/~dgAAeSwHJtrNB4S/s-l225.jpg",
           "url": "https://www.ebay.com/itm/940203579230?_skw=One+Piece+OP16+Booster+Box+English&hash=itemdae880175e:g:~dgAAeSwHJtrNB4S",
@@ -1138,10 +1125,10 @@
         {
           "itemId": "147741659614",
           "title": "One Piece OP17 Worlds Strongest Warriors Booster Box Sealed",
-          "price": 82.0,
+          "price": 143.5,
           "shipping": null,
           "total": null,
-          "bidCount": 12,
+          "bidCount": 20,
           "endDate": "2027-01-04T02:56:01.000Z",
           "image": "https://i.ebayimg.com/images/g/QJkAAeSwVuZrLC7h/s-l225.jpg",
           "url": "https://www.ebay.com/itm/147741659614?_skw=One+Piece+OP17+Booster+Box+English&hash=item226616d1de:g:QJkAAeSwVuZrLC7h",
@@ -1151,10 +1138,10 @@
         {
           "itemId": "860270780861",
           "title": "Bandai One Piece Card Game OP-17 World's Strongest Warriors Booster Box SEALED",
-          "price": 136.5,
+          "price": 182.5,
           "shipping": null,
           "total": null,
-          "bidCount": 4,
+          "bidCount": 7,
           "endDate": "2027-01-04T04:28:06.000Z",
           "image": "https://i.ebayimg.com/images/g/YNgAAeSwYrdrJFij/s-l225.jpg",
           "url": "https://www.ebay.com/itm/860270780861?_skw=One+Piece+OP17+Booster+Box+English&hash=itemc84c2261bd:g:YNgAAeSwYrdrJFij",
@@ -1194,15 +1181,15 @@
           "buyingOption": "FIXED_PRICE"
         },
         {
-          "itemId": "237283666033",
-          "title": "One Piece English TCG The Dominance of God Booster Box OP-18 Sealed Bandai",
-          "price": 173.99,
+          "itemId": "900171703171",
+          "title": "One Piece English TCG The Dominance of God Booster Box OP-18 Sealed",
+          "price": 174.78,
           "shipping": 0.0,
-          "total": 173.99,
+          "total": 174.78,
           "bidCount": null,
           "endDate": null,
-          "image": "https://i.ebayimg.com/images/g/5h4AAeSwzmFrG7~V/s-l225.jpg",
-          "url": "https://www.ebay.com/itm/237283666033?_skw=One+Piece+OP18+Booster+Box+English&hash=item373f356871:g:5h4AAeSwzmFrG7~V",
+          "image": "https://i.ebayimg.com/images/g/00cAAeSw25JrAiiB/s-l225.jpg",
+          "url": "https://www.ebay.com/itm/900171703171?_skw=One+Piece+OP18+Booster+Box+English&hash=itemd1966a2383:g:00cAAeSw25JrAiiB",
           "variant": "unspecified",
           "buyingOption": "FIXED_PRICE"
         }
