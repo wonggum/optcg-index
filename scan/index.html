@@ -8,7 +8,10 @@
 <h1>Scan a card number</h1>
 <p class="scan-lead">Take a photo of your card, or upload one. OPChase reads the card number printed at the bottom-right corner and shows every version of that card. You pick the version you have, then open its card page.</p>
 <div class="scan-actions">
-<label class="scan-file">Take or upload a photo<input id="scan-file" type="file" accept="image/*" capture="environment"></label>
+<div class="scan-pick" role="group" aria-label="Take or upload a photo">
+<label class="scan-file">Take a photo<input id="scan-camera" type="file" accept="image/*" capture="environment"></label>
+<label class="scan-file scan-file-choose">Choose a photo<input id="scan-file" type="file" accept="image/*"></label>
+</div>
 <button type="button" class="scan-btn" id="scan-enter">Enter card number</button>
 </div>
 <p class="scan-privacy">Your photo is read on your phone. It is not uploaded or saved.</p>

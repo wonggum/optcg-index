@@ -2,8 +2,11 @@
 .scan-page h1{font-size:var(--fs-30);line-height:var(--lh-tight);margin:var(--sp-3) 0}
 .scan-lead{max-width:var(--measure);color:var(--text-2);margin:0 0 var(--sp-5)}
 .scan-actions{display:flex;flex-direction:column;gap:var(--sp-3);margin:0 0 var(--sp-3)}
+.scan-pick{display:flex;flex-wrap:wrap;gap:var(--sp-3);width:100%}
 .scan-btn,.scan-file{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:650;text-align:center;cursor:pointer}
+.scan-pick .scan-file{position:relative;flex:1 1 168px;width:auto;min-width:0}
 .scan-file{background:var(--text);color:var(--bg);border-color:var(--text)}
+.scan-file-choose{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
 .scan-file input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .scan-privacy{margin:0 0 var(--sp-2);color:var(--text)}
 .scan-dl{margin:0 0 var(--sp-4);color:var(--muted);font-size:var(--fs-14)}
@@ -29,8 +32,9 @@
 .scan-ver-open{color:var(--muted);font-size:var(--fs-12)}
 .scan-after{display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-4)}
 @media (min-width:800px){
-  .scan-actions{flex-direction:row}
-  .scan-btn,.scan-file{width:auto;min-width:220px}
+  .scan-actions{flex-direction:row;flex-wrap:wrap;align-items:stretch}
+  .scan-pick{width:auto;flex:1 1 auto}
+  .scan-btn,.scan-file{width:auto;min-width:160px}
   .scan-guides{grid-template-columns:1fr 1fr}
   .scan-vers{grid-template-columns:1fr 1fr}
 }

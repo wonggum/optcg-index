@@ -174,8 +174,18 @@
     revokeUrls();
     clearResult();
     setStatus("");
-    els.file.value = "";
+    if (els.file) els.file.value = "";
+    if (els.camera) els.camera.value = "";
     els.manualInput.value = "";
+  }
+
+  function bindPicker(input) {
+    if (!input) return;
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      input.value = "";
+      onFile(file);
+    });
   }
 
   function normalizeManual(raw) {
@@ -717,12 +727,11 @@
     els.manual = $("scan-manual");
     els.manualInput = $("scan-code");
     els.file = $("scan-file");
+    els.camera = $("scan-camera");
     els.form = $("scan-manual");
     $("scan-enter").addEventListener("click", function () { showManual(true); });
-    els.file.addEventListener("change", function () {
-      var file = els.file.files && els.file.files[0];
-      onFile(file);
-    });
+    bindPicker(els.file);
+    bindPicker(els.camera);
     els.form.addEventListener("submit", onManual);
     track("scan_open");
     var res = await fetch("../assets/scan-index.json");
