@@ -673,7 +673,7 @@ def run_live(ledger_path, out_path, token_fn=None, browse_fn=None):
     gate = ledger_gate(ledger_path)
     if not gate["ok"]:
         log("fail-closed: %s; 0 Browse calls; boxes.v4.json unchanged" % gate["reason"])
-        return 0
+        return 1
     token_fn = token_fn or fetch_token
     browse_fn = browse_fn or browse_search
     token, err = token_fn()
