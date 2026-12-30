@@ -16,12 +16,36 @@
   var DIGIT_MIN_P = 0.25;
   var NAME_MAX_EDIT_SHORT = 1;
   var NAME_MAX_EDIT_LONG = 2;
-  var CHECK_NOTE = "Check this matches the number printed on your card. Not right? Type it below.";
+  var CHECK_NOTE = "Check the number against your card, then match the artwork or PSA label.";
+  var READ_BUDGET_MS = 8000;
+  var activeDeadline = 0;
+  var jobStarted = 0;
+  var slowDevice = false;
+  var speedProbed = false;
+  var canvasCache = new WeakMap();
+
+  function imageCanvas(image) {
+    var hit = canvasCache.get(image);
+    if (hit) return hit;
+    var src = document.createElement("canvas");
+    src.width = image.width;
+    src.height = image.height;
+    src.getContext("2d").putImageData(image, 0, 0);
+    canvasCache.set(image, src);
+    return src;
+  }
+
+  function pastDeadline() {
+    return activeDeadline > 0 && Date.now() > activeDeadline;
+  }
 
   var indexData = null;
   var reader = null;
   var readerPromise = null;
   var objectUrls = [];
+  var jobSeq = 0;
+  var previewUrl = "";
+  var labelIndex = null;
 
   var els = {};
 
@@ -57,7 +81,50 @@
 
   function showManual(focus) {
     els.manual.hidden = false;
+    if (els.retry) els.retry.hidden = false;
     if (focus) els.manualInput.focus();
+  }
+
+  function hideManual() {
+    if (els.manual) els.manual.hidden = true;
+    if (els.retry) els.retry.hidden = true;
+    if (els.manualError) {
+      els.manualError.hidden = true;
+      els.manualError.textContent = "";
+    }
+    if (els.manualInput) els.manualInput.removeAttribute("aria-invalid");
+  }
+
+  function setPageState(name) {
+    var page = document.querySelector(".scan-page");
+    if (page) page.setAttribute("data-scan-state", name);
+    if (els.initial) els.initial.hidden = name !== "initial";
+    if (els.reading) els.reading.hidden = name !== "reading";
+    if (els.sub) els.sub.hidden = name !== "initial";
+    if (name === "reading" && els.readingTitle) els.readingTitle.focus();
+  }
+
+  function clearPreview() {
+    if (previewUrl) {
+      try { URL.revokeObjectURL(previewUrl); } catch (e) {}
+      previewUrl = "";
+    }
+    if (els.preview) {
+      els.preview.removeAttribute("src");
+      els.preview.hidden = true;
+    }
+  }
+
+  function showPreview(file) {
+    clearPreview();
+    if (!file || !els.preview) return;
+    previewUrl = URL.createObjectURL(file);
+    els.preview.src = previewUrl;
+    els.preview.hidden = false;
+  }
+
+  function yieldUi() {
+    return new Promise(function (resolve) { setTimeout(resolve, 0); });
   }
 
   function clearResult() {
@@ -79,18 +146,28 @@
     return same > 1;
   }
 
-  function renderVersions(code, source) {
+  function renderVersions(code, source, matchVid) {
     var entry = indexData.codes[code];
     if (!entry) return;
     var name = entry[0];
-    var rows = entry[1];
-    var html = "";
-    if (source === "ocr") html += "<h2>Card number read: " + escapeHtml(code) + "</h2>";
-    else html += "<h2>Card number: " + escapeHtml(code) + "</h2>";
+    var rows = entry[1].slice();
+    if (matchVid) {
+      rows.sort(function (a, b) {
+        if (a[0] === matchVid) return -1;
+        if (b[0] === matchVid) return 1;
+        return 0;
+      });
+    }
+    var html = "<div class=\"scan-summary" + (previewUrl ? "" : " is-text") + "\">";
+    if (previewUrl) html += "<img src=\"" + escapeHtml(previewUrl) + "\" alt=\"\">";
+    html += "<div><p class=\"scan-kicker\">" + (source === "manual" ? "Card number" : "Card number read") + "</p>";
+    html += "<h2 class=\"scan-card-name\" tabindex=\"-1\">" + escapeHtml(name) + "</h2>";
+    html += "<p class=\"scan-card-code\">" + escapeHtml(code) + "</p></div></div>";
+    hideManual();
+    var count = rows.length;
+    if (count === 1) html += "<div class=\"scan-choose-head\"><h2>Your card</h2><span class=\"scan-count\">1 version</span></div>";
+    else html += "<div class=\"scan-choose-head\"><h2>Choose your version</h2><span class=\"scan-count\">" + count + " versions</span></div>";
     html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p>";
-    html += "<p>Choose the version you have.</p>";
-    showManual(false);
-    html += "<p class=\"scan-ver-sub\">" + escapeHtml(name) + "</p>";
     html += "<ul class=\"scan-vers\">";
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
@@ -98,19 +175,25 @@
       var href = "../card/" + code.toLowerCase() + "/#p-" + vid;
       html += "<li><a class=\"scan-ver\" href=\"" + escapeHtml(href) + "\" data-version-id=\"" + escapeHtml(vid) + "\" data-scan-code=\"" + escapeHtml(code) + "\">";
       if (row[5]) {
-        html += "<img src=\"../assets/cardimg/" + escapeHtml(row[5]) + "\" alt=\"\" width=\"72\">";
+        html += "<img src=\"../assets/cardimg/" + escapeHtml(row[5]) + "\" alt=\"\" width=\"80\" height=\"112\">";
       }
       html += "<span class=\"scan-ver-text\"><span class=\"scan-ver-name\">" + escapeHtml(row[1]) + "</span>";
       if (row[2]) html += "<span class=\"scan-ver-sub\">" + escapeHtml(row[2]) + "</span>";
       if (row[3]) html += "<span class=\"scan-ver-sub\">PSA label: " + escapeHtml(row[3]) + "</span>";
-      if (versionNeedsEntry(rows, row) && row[4]) html += "<span class=\"scan-ver-sub\">Card page entry " + escapeHtml(row[4]) + "</span>";
-      html += "<span class=\"scan-ver-open\">Open card page</span></span></a></li>";
+      if (versionNeedsEntry(entry[1], row) && row[4]) html += "<span class=\"scan-ver-sub\">Card page entry " + escapeHtml(row[4]) + "</span>";
+      if (matchVid && vid === matchVid) html += "<span class=\"scan-ver-match\">Matches the PSA label</span>";
+      html += "<span class=\"scan-ver-open\">Open card page and listings</span></span></a></li>";
     }
     html += "</ul>";
     html += afterHtml();
     els.result.innerHTML = html;
     els.result.hidden = false;
     els.result.setAttribute("data-codes", code);
+    if (matchVid) els.result.setAttribute("data-matched-vid", matchVid);
+    else els.result.removeAttribute("data-matched-vid");
+    setPageState("result");
+    var title = els.result.querySelector(".scan-card-name");
+    if (title) title.focus();
     bindResult();
   }
 
@@ -135,14 +218,14 @@
     }
   }
 
-  function renderCodes(codes, source) {
+  function renderCodes(codes, source, matchVid) {
     if (codes.length === 1) {
-      renderVersions(codes[0], source);
+      renderVersions(codes[0], source, matchVid || "");
       return;
     }
-    var html = "<h2>More than one card number was read. Choose the one on your card.</h2>";
-    html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p><div class=\"scan-codes\">";
-    showManual(false);
+    var html = "<h2 tabindex=\"-1\">More than one card number was read. Choose the one on your card.</h2>";
+    html += "<div class=\"scan-codes\">";
+    hideManual();
     for (var i = 0; i < codes.length; i++) {
       html += "<button type=\"button\" class=\"scan-btn\" data-pick-code=\"" + escapeHtml(codes[i]) + "\" data-scan-code=\"" + escapeHtml(codes[i]) + "\">" + escapeHtml(codes[i]) + "</button>";
     }
@@ -150,33 +233,57 @@
     els.result.innerHTML = html;
     els.result.hidden = false;
     els.result.setAttribute("data-codes", codes.join(","));
+    els.result.removeAttribute("data-matched-vid");
+    setPageState("result");
+    var title = els.result.querySelector("h2");
+    if (title) title.focus();
     bindResult();
   }
 
   function renderMiss(kind) {
     var html = "";
     if (kind === "load") {
-      html += "<p>The reader could not load. Check your connection and try again, or type the card number.</p>";
+      html += "<h2 tabindex=\"-1\">The reader could not load.</h2><p>Check your connection and try again, or type the card number.</p>";
     } else if (kind === "unknown") {
-      html += "<p>No card with that number was found. Check the number and try again.</p>";
+      html += "<h2 tabindex=\"-1\">No card number was read.</h2>";
     } else {
-      html += "<p>No card number was read.</p><p>Try again with more light, less glare and the corner in focus, or type the card number below.</p>";
+      html += "<div class=\"scan-summary" + (previewUrl ? "" : " is-text") + "\">";
+      if (previewUrl) html += "<img src=\"" + escapeHtml(previewUrl) + "\" alt=\"\">";
+      html += "<h2 tabindex=\"-1\">No card number was read.</h2></div>";
     }
     html += afterHtml();
     els.result.innerHTML = html;
     els.result.hidden = false;
     els.result.setAttribute("data-codes", "");
-    showManual(false);
+    els.result.removeAttribute("data-matched-vid");
+    if (kind === "unknown") {
+      if (els.manualError) {
+        els.manualError.hidden = false;
+        els.manualError.textContent = "No card with that number was found. Check the number and try again.";
+      }
+      if (els.manualInput) els.manualInput.setAttribute("aria-invalid", "true");
+      els.manual.hidden = false;
+      if (els.retry) els.retry.hidden = false;
+    } else {
+      showManual(false);
+    }
+    setPageState("miss");
+    var title = els.result.querySelector("h2");
+    if (title) title.focus();
     bindResult();
   }
 
   function resetScan() {
+    jobSeq++;
     revokeUrls();
+    clearPreview();
     clearResult();
     setStatus("");
     if (els.file) els.file.value = "";
     if (els.camera) els.camera.value = "";
-    els.manualInput.value = "";
+    if (els.manualInput) els.manualInput.value = "";
+    hideManual();
+    setPageState("initial");
   }
 
   function bindPicker(input) {
@@ -445,6 +552,11 @@
       var keys = new TextDecoder("utf-8").decode(blobs["ppocr_keys_v1.txt"]).split(/\n/);
       if (keys.length && keys[keys.length - 1] === "") keys.pop();
       reader = { ort: ort, det: det, rec: rec, chars: ["blank"].concat(keys).concat([" "]) };
+      var probe = new Float32Array(3 * 320 * 320);
+      var pt = Date.now();
+      await det.run({ x: new ort.Tensor("float32", probe, [1, 3, 320, 320]) });
+      slowDevice = Date.now() - pt >= 90;
+      speedProbed = true;
       return reader;
     })();
     try {
@@ -501,10 +613,7 @@
     canvas.width = nw;
     canvas.height = nh;
     var ctx = canvas.getContext("2d", { willReadFrequently: true });
-    var src = document.createElement("canvas");
-    src.width = w;
-    src.height = h;
-    src.getContext("2d").putImageData(image, 0, 0);
+    var src = imageCanvas(image);
     ctx.drawImage(src, 0, 0, nw, nh);
     var pix = ctx.getImageData(0, 0, nw, nh).data;
     var data = new Float32Array(3 * nh * nw);
@@ -573,10 +682,7 @@
     var cw = x2 - x1, ch = y2 - y1;
     if (cw < 2 || ch < 2) return { text: "", scores: [] };
     var imgW = Math.min(960, Math.max(16, Math.ceil(48 * cw / Math.max(ch, 1))));
-    var src = document.createElement("canvas");
-    src.width = image.width;
-    src.height = image.height;
-    src.getContext("2d").putImageData(image, 0, 0);
+    var src = imageCanvas(image);
     var canvas = document.createElement("canvas");
     canvas.width = imgW;
     canvas.height = 48;
@@ -621,17 +727,22 @@
     return { text: chars.join(""), scores: scores };
   }
 
-  async function readImage(image, nearest) {
+  async function detectBoxes(image) {
     var prep = detTensor(image);
     var input = new reader.ort.Tensor("float32", prep.data, [1, 3, prep.nh, prep.nw]);
     var detOut = await reader.det.run({ x: input });
     var detKey = Object.keys(detOut)[0];
     var map = detOut[detKey];
     var mh = map.dims[2], mw = map.dims[3];
-    var boxes = findBoxes(map.data, mh, mw, prep.srcW, prep.srcH);
+    return findBoxes(map.data, mh, mw, prep.srcW, prep.srcH);
+  }
+
+  async function readImage(image, nearest, boxes) {
+    if (!boxes) boxes = await detectBoxes(image);
     var reads = [];
     var crops = [];
     for (var i = 0; i < boxes.length; i++) {
+      if (pastDeadline()) return { codes: [], lines: reads.map(function (r) { return r.text; }) };
       var rec = await recognizeCrop(image, boxes[i], nearest);
       if (rec.text) {
         reads.push(rec);
@@ -648,6 +759,7 @@
         var fracs = [0.08, 0.14, 0.20, 0.28];
         for (var f = 0; f < fracs.length; f++) {
           var trimmed = [b[0], b[1], b[2] - Math.round(width * fracs[f]), b[3]];
+          if (pastDeadline()) return { codes: [], lines: reads.map(function (r) { return r.text; }) };
           var again = await recognizeCrop(image, trimmed, nearest);
           var got = reliableCodes([again]);
           if (got.length) {
@@ -662,41 +774,428 @@
     return { codes: codes, lines: reads.map(function (r) { return r.text; }) };
   }
 
-  async function readStable(image) {
-    var base = await readImage(image, false);
-    var gray = await readImage(toGray(image), false);
-    var nearest = await readImage(image, true);
+  function cropImage(image, box) {
+    var x1 = Math.max(0, box[0]), y1 = Math.max(0, box[1]);
+    var x2 = Math.min(image.width, box[2]), y2 = Math.min(image.height, box[3]);
+    var w = Math.max(1, x2 - x1), h = Math.max(1, y2 - y1);
+    var src = imageCanvas(image);
+    var canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(src, x1, y1, w, h, 0, 0, w, h);
+    return ctx.getImageData(0, 0, w, h);
+  }
+
+  function rotateImage(image, turns) {
+    var src = document.createElement("canvas");
+    src.width = image.width;
+    src.height = image.height;
+    src.getContext("2d").putImageData(image, 0, 0);
+    var canvas = document.createElement("canvas");
+    var t = ((turns % 4) + 4) % 4;
+    canvas.width = t % 2 ? image.height : image.width;
+    canvas.height = t % 2 ? image.width : image.height;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate(t * Math.PI / 2);
+    ctx.drawImage(src, -image.width / 2, -image.height / 2);
+    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+  function contentBounds(image) {
+    var w = image.width, h = image.height, data = image.data;
+    var minX = w, minY = h, maxX = 0, maxY = 0, hits = 0;
+    for (var y = 0; y < h; y += 3) {
+      for (var x = 0; x < w; x += 3) {
+        var i = (y * w + x) * 4;
+        if (data[i] > 246 && data[i + 1] > 246 && data[i + 2] > 246) continue;
+        hits++;
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+    if (hits < 40 || maxX - minX < 40 || maxY - minY < 40) return null;
+    var padX = Math.round((maxX - minX) * 0.03);
+    var padY = Math.round((maxY - minY) * 0.03);
+    return [Math.max(0, minX - padX), Math.max(0, minY - padY), Math.min(w, maxX + padX), Math.min(h, maxY + padY)];
+  }
+
+  function scaleImage(image, targetLong) {
+    var longEdge = Math.max(image.width, image.height);
+    if (longEdge >= targetLong) return image;
+    var scale = targetLong / longEdge;
+    var cw = Math.max(1, Math.round(image.width * scale));
+    var ch = Math.max(1, Math.round(image.height * scale));
+    var src = imageCanvas(image);
+    var canvas = document.createElement("canvas");
+    canvas.width = cw;
+    canvas.height = ch;
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(src, 0, 0, cw, ch);
+    return ctx.getImageData(0, 0, cw, ch);
+  }
+
+  function cornerBackground(image) {
+    var w = image.width, h = image.height, data = image.data;
+    var pts = [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3], [Math.floor(w / 2), 2], [2, Math.floor(h / 2)]];
+    var rs = [], gs = [], bs = [];
+    for (var i = 0; i < pts.length; i++) {
+      var x = Math.max(0, Math.min(w - 1, pts[i][0]));
+      var y = Math.max(0, Math.min(h - 1, pts[i][1]));
+      var p = (y * w + x) * 4;
+      rs.push(data[p]); gs.push(data[p + 1]); bs.push(data[p + 2]);
+    }
+    rs.sort(function (a, b) { return a - b; });
+    gs.sort(function (a, b) { return a - b; });
+    bs.sort(function (a, b) { return a - b; });
+    var mid = Math.floor(rs.length / 2);
+    return [rs[mid], gs[mid], bs[mid]];
+  }
+
+  function isPagePixel(data, i, bg) {
+    var dr = Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]);
+    if (dr <= 36) return true;
+    return data[i] > 246 && data[i + 1] > 246 && data[i + 2] > 246;
+  }
+
+  function cardBox(image) {
+    var w = image.width, h = image.height, data = image.data;
+    var bg = cornerBackground(image);
+    if (bg[0] + bg[1] + bg[2] < 600) return null;
+    var step = 3;
+    var rows = [];
+    for (var y = 0; y < h; y += step) {
+      var hits = 0, n = 0;
+      for (var x = 0; x < w; x += step) {
+        n++;
+        if (!isPagePixel(data, (y * w + x) * 4, bg)) hits++;
+      }
+      rows.push([y, hits / Math.max(1, n)]);
+    }
+    var flags = [];
+    for (var f = 0; f < rows.length; f++) flags.push(rows[f][1] >= 0.18);
+    var gap = 0;
+    while (gap < flags.length) {
+      if (flags[gap]) { gap++; continue; }
+      var gapEnd = gap;
+      while (gapEnd < flags.length && !flags[gapEnd]) gapEnd++;
+      if (gap > 0 && gapEnd < flags.length && (gapEnd - gap) * step <= 36) {
+        for (var fill = gap; fill < gapEnd; fill++) flags[fill] = true;
+      }
+      gap = gapEnd;
+    }
+    var best = null, start = -1;
+    for (var r = 0; r <= flags.length; r++) {
+      var dense = r < flags.length && flags[r];
+      if (dense && start < 0) start = r;
+      if (!dense && start >= 0) {
+        var strong = 0;
+        for (var s = start; s < r; s++) if (rows[s][1] > strong) strong = rows[s][1];
+        var run = [rows[start][0], Math.min(h, rows[r - 1][0] + step)];
+        if (strong >= 0.40 && (!best || run[1] - run[0] > best[1] - best[0])) best = run;
+        start = -1;
+      }
+    }
+    if (!best || best[1] - best[0] < 40) return null;
+    var y1 = best[0], y2 = best[1];
+    var xs = [];
+    for (var x2 = 0; x2 < w; x2 += step) {
+      var chits = 0, cn = 0;
+      for (var y3 = y1; y3 < y2; y3 += step) {
+        cn++;
+        if (!isPagePixel(data, (y3 * w + x2) * 4, bg)) chits++;
+      }
+      if (chits / Math.max(1, cn) >= 0.28) xs.push(x2);
+    }
+    if (xs.length < 8) return null;
+    var x1 = Math.max(0, xs[0] - 4);
+    var xRight = Math.min(w, xs[xs.length - 1] + step + 4);
+    y1 = Math.max(0, y1 - 4);
+    y2 = Math.min(h, y2 + 4);
+    if (xRight - x1 < 40 || y2 - y1 < 40) return null;
+    return [x1, y1, xRight, y2];
+  }
+
+  function borderDarkRatio(image, box) {
+    var w = image.width, data = image.data;
+    var dark = 0, tot = 0;
+    for (var y = box[1]; y < box[3]; y += 4) {
+      for (var x = box[0]; x < Math.min(box[2], box[0] + 8); x++) {
+        var i = (y * w + x) * 4;
+        tot++;
+        if (data[i] + data[i + 1] + data[i + 2] < 280) dark++;
+      }
+      for (var x2 = Math.max(box[0], box[2] - 8); x2 < box[2]; x2++) {
+        var j = (y * w + x2) * 4;
+        tot++;
+        if (data[j] + data[j + 1] + data[j + 2] < 280) dark++;
+      }
+    }
+    return tot ? dark / tot : 1;
+  }
+
+  function listingCardBox(image) {
+    if (image.height / image.width < 1.8) return null;
+    var box = cardBox(image);
+    if (!box) return null;
+    var cw = box[2] - box[0], ch = box[3] - box[1];
+    var wr = cw / image.width;
+    var ar = cw / Math.max(1, ch);
+    if (wr < 0.52 || wr > 0.82) return null;
+    if (ar < 0.66 || ar > 0.82) return null;
+    if (borderDarkRatio(image, box) > 0.48) return null;
+    return box;
+  }
+
+  function nameBandBox(card) {
+    var ch = card[3] - card[1];
+    var top = card[1] + Math.round(ch * 0.72);
+    return [card[0], top, card[2], card[3]];
+  }
+
+  function tileBoxes(image) {
+    var w = image.width, h = image.height;
+    var bounds = listingCardBox(image) || cardBox(image) || contentBounds(image);
+    var x1 = 0, y1 = 0, x2 = w, y2 = h;
+    if (bounds) {
+      x1 = bounds[0]; y1 = bounds[1]; x2 = bounds[2]; y2 = bounds[3];
+    }
+    var cw = Math.max(1, x2 - x1), ch = Math.max(1, y2 - y1);
+    var boxes = [];
+    function add(a, b, c, d) {
+      var left = Math.max(0, Math.min(a, w - 1));
+      var top = Math.max(0, Math.min(b, h - 1));
+      var right = Math.max(left + 32, Math.min(w, c));
+      var bottom = Math.max(top + 32, Math.min(h, d));
+      boxes.push([left, top, right, bottom]);
+    }
+    add(x1, y1 + Math.round(ch * 0.70), x2, y2);
+    add(x1 + Math.round(cw * 0.42), y1 + Math.round(ch * 0.48), x2, y2);
+    add(x1 + Math.round(cw * 0.78), y1 + Math.round(ch * 0.18), x2, y2);
+    return boxes;
+  }
+
+  async function readStable(image, job, deadline, holdBudget) {
+    if (job !== jobSeq || pastDeadline()) return { codes: [], lines: [], passes: [] };
+    var t0 = Date.now();
+    var boxes = await detectBoxes(image);
+    var base = await readImage(image, false, boxes);
+    var passMs = Date.now() - t0;
+    if (!holdBudget && jobStarted) activeDeadline = Math.min(activeDeadline, jobStarted + (slowDevice ? 7600 : 3600));
+    await yieldUi();
+    if (job !== jobSeq || pastDeadline()) return { codes: [], lines: base.lines, passes: [base.lines] };
+    var gray = await readImage(toGray(image), false, boxes);
+    await yieldUi();
+    if (job !== jobSeq || pastDeadline()) return { codes: [], lines: base.lines.concat(gray.lines), groups: [base.codes, gray.codes], passes: [base.lines, gray.lines] };
+    var nearest = await readImage(image, true, boxes);
     var lines = base.lines.concat(gray.lines, nearest.lines);
-    return confirmCodes([base.codes, gray.codes, nearest.codes], lines);
+    return {
+      codes: confirmCodes([base.codes, gray.codes, nearest.codes], lines),
+      lines: lines,
+      groups: [base.codes, gray.codes, nearest.codes],
+      passes: [base.lines, gray.lines, nearest.lines]
+    };
+  }
+
+  async function readTiles(image, job, deadline) {
+    var lines = [];
+    var boxes = tileBoxes(image);
+    for (var i = 0; i < boxes.length; i++) {
+      if (job !== jobSeq || pastDeadline()) break;
+      var tile = scaleImage(cropImage(image, boxes[i]), 960);
+      var views = i === 2 ? [tile, rotateImage(tile, 1)] : [tile];
+      for (var v = 0; v < views.length; v++) {
+        if (job !== jobSeq || pastDeadline()) break;
+        var base = await readImage(views[v], false);
+        lines = lines.concat(base.lines || []);
+        await yieldUi();
+        if (!base.codes || !base.codes.length) continue;
+        var got = await readStable(views[v], job, deadline, false);
+        lines = lines.concat(got.lines || []);
+        if (got.codes && got.codes.length) return { codes: got.codes, lines: lines, passes: got.passes };
+      }
+    }
+    return { codes: [], lines: lines, passes: [] };
+  }
+
+  function normLabel(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  }
+
+  function buildLabelIndex() {
+    if (labelIndex) return labelIndex;
+    labelIndex = [];
+    var codes = indexData.codes;
+    for (var code in codes) {
+      if (!Object.prototype.hasOwnProperty.call(codes, code)) continue;
+      var rows = codes[code][1];
+      for (var i = 0; i < rows.length; i++) {
+        var label = rows[i][3];
+        if (!label) continue;
+        var year = (label.match(/\b(20\d{2})\b/) || [])[1] || "";
+        var num = (label.match(/#\s*(\d{3})\b/) || [])[1] || "";
+        var series = (label.match(/\b(OP|ST|EB|PRB)\s*-?\s*(\d{2})\b/i) || []);
+        var seriesKey = series.length ? (series[1].toUpperCase() + series[2]) : "";
+        var version = label.split("·").pop() || "";
+        labelIndex.push({
+          code: code,
+          vid: rows[i][0],
+          name: codes[code][0],
+          year: year,
+          num: num,
+          series: seriesKey,
+          version: normLabel(version),
+          label: label
+        });
+      }
+    }
+    return labelIndex;
+  }
+
+  function parseLabel(lines) {
+    var blob = lines.join(" ");
+    var up = blob.toUpperCase();
+    var compact = up.replace(/[^A-Z0-9#]+/g, "");
+    if (compact.indexOf("ONEPIECE") < 0) return null;
+    var year = (compact.match(/(20\d{2})/) || [])[1] || "";
+    var num = (up.match(/#\s*(\d{3})\b/) || compact.match(/#(\d{3})/) || [])[1] || "";
+    var lang = "";
+    if (/\bJAPANESE\b/.test(up) || /\bJPN\b/.test(up) || compact.indexOf("JAPANESE") >= 0 || compact.indexOf("JPN") >= 0) lang = "JP";
+    else if (/\bENGLISH\b/.test(up) || compact.indexOf("ENGLISH") >= 0) lang = "EN";
+    else if (/\bFRENCH\b/.test(up) || compact.indexOf("FRENCH") >= 0) lang = "FR";
+    else if (/\bCHINESE\b/.test(up) || compact.indexOf("CHINESE") >= 0) lang = "CN";
+    else if (/\bKOREAN\b/.test(up) || compact.indexOf("KOREAN") >= 0) lang = "KR";
+    else {
+      var langM = compact.match(/(?:ONEPIECE(?:OP|ST|EB|PRB)?\d{0,2})(EN|JP|FR|DE|IT|ES|PT|KR|CN)/) || up.match(/\b(EN|JP|FR|DE|IT|ES|PT|KR|CN)\b/);
+      lang = langM ? langM[1] : "";
+    }
+    var seriesM = compact.match(/(OP|ST|EB|PRB)(\d{2})/);
+    var series = seriesM ? (seriesM[1] + seriesM[2]) : "";
+    if (!year || !num) return null;
+    return { year: year, num: num, lang: lang, series: series, blob: normLabel(blob), text: blob };
+  }
+
+  function matchLabel(parsed, lines) {
+    if (!parsed) return null;
+    if (parsed.lang && parsed.lang !== "EN" && parsed.lang !== "JP") return null;
+    var rows = buildLabelIndex();
+    var hits = [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (row.year && row.year !== parsed.year) continue;
+      if (row.num && row.num !== parsed.num) continue;
+      if (parsed.series && row.series && row.series !== parsed.series) continue;
+      if (!nameMatchesLines(row.code, lines)) continue;
+      if (row.version && parsed.blob.indexOf(row.version) < 0) continue;
+      hits.push(row);
+    }
+    if (!hits.length) return null;
+    var codes = [];
+    for (var h = 0; h < hits.length; h++) if (codes.indexOf(hits[h].code) < 0) codes.push(hits[h].code);
+    if (codes.length !== 1) return null;
+    var vids = [];
+    for (var v = 0; v < hits.length; v++) if (vids.indexOf(hits[v].vid) < 0) vids.push(hits[v].vid);
+    return { code: codes[0], vid: vids.length === 1 ? vids[0] : "", lang: parsed.lang || "" };
+  }
+
+  function labelFromReads(lineGroups) {
+    var found = [];
+    for (var i = 0; i < lineGroups.length; i++) {
+      var parsed = parseLabel(lineGroups[i] || []);
+      var hit = matchLabel(parsed, lineGroups[i] || []);
+      if (hit) found.push(hit);
+    }
+    if (found.length < 2) return null;
+    for (var j = 1; j < found.length; j++) {
+      if (found[j].code !== found[0].code) return null;
+    }
+    return found[0];
   }
 
   async function onFile(file) {
     if (!file) return;
+    var job = ++jobSeq;
+    jobStarted = Date.now();
+    activeDeadline = jobStarted + READ_BUDGET_MS;
     clearResult();
+    hideManual();
     revokeUrls();
+    showPreview(file);
+    setPageState("reading");
+    if (els.readingTitle) els.readingTitle.textContent = "Reading the card number…";
     try {
       await loadReader();
     } catch (err) {
+      if (job !== jobSeq) return;
       track("scan_fail");
       renderMiss("load");
       setStatus("");
       return;
     }
+    if (job !== jobSeq) return;
+    if (els.phaseReady) els.phaseReady.className = "is-done";
+    if (els.phaseRead) els.phaseRead.className = "is-current";
     setStatus("Reading the card number…");
+    var deadline = activeDeadline;
     try {
       var decoded = await decodeFile(file);
       var image = drawScaled(decoded);
-      var codes = await readStable(image);
+      var listing = listingCardBox(image);
+      var first;
+      if (listing) {
+        if (!slowDevice && jobStarted) activeDeadline = Math.min(activeDeadline, jobStarted + 4000);
+        var band = scaleImage(cropImage(image, nameBandBox(listing)), 960);
+        first = await readStable(band, job, deadline, true);
+      } else {
+        first = await readStable(image, job, deadline, false);
+      }
+      if (job !== jobSeq) return;
+      if (jobStarted) activeDeadline = Math.min(activeDeadline, jobStarted + (slowDevice ? 7600 : 3600));
+      var codes = first.codes || [];
+      var lines = first.lines || [];
+      var labelHit = null;
+      var second = null;
+      if (!codes.length && Date.now() + 400 <= activeDeadline && !pastDeadline()) {
+        second = await readTiles(image, job, deadline);
+        if (job !== jobSeq) return;
+        lines = lines.concat(second.lines || []);
+        if (second.codes && second.codes.length) {
+          if (first.groups) {
+            var conflict = false;
+            for (var g = 0; g < first.groups.length; g++) {
+              for (var c = 0; c < first.groups[g].length; c++) {
+                if (second.codes.indexOf(first.groups[g][c]) < 0 && first.groups[g][c]) conflict = true;
+              }
+            }
+            codes = conflict ? [] : second.codes;
+          } else codes = second.codes;
+        }
+      }
+      var passLines = (first.passes || []).slice();
+      if (second && second.passes && second.passes.length) passLines = passLines.concat(second.passes);
+      labelHit = labelFromReads(passLines);
+      if (labelHit && labelHit.lang !== "EN") labelHit.vid = "";
+      if (labelHit && codes.length === 1 && codes[0] !== labelHit.code) codes = [];
+      else if (!codes.length && labelHit) codes = [labelHit.code];
+      if (pastDeadline() && !codes.length) codes = [];
       revokeUrls();
       setStatus("");
+      if (job !== jobSeq) return;
       if (codes.length) {
         track("scan_ok");
-        renderCodes(codes, "ocr");
+        var matchVid = "";
+        if (labelHit && labelHit.lang === "EN" && labelHit.code === codes[0] && labelHit.vid) matchVid = labelHit.vid;
+        renderCodes(codes, "ocr", matchVid);
       } else {
         track("scan_fail");
         renderMiss("miss");
       }
     } catch (err) {
+      if (job !== jobSeq) return;
       revokeUrls();
       setStatus("");
       track("scan_fail");
@@ -709,7 +1208,7 @@
     var code = normalizeManual(els.manualInput.value);
     if (code && indexData.codes[code]) {
       track("scan_manual");
-      renderVersions(code, "manual");
+      renderVersions(code, "manual", "");
     } else {
       renderMiss("unknown");
     }
@@ -717,7 +1216,7 @@
 
   function showCode(code) {
     if (!indexData || !indexData.codes[code]) return false;
-    renderVersions(code, "manual");
+    renderVersions(code, "manual", "");
     return true;
   }
 
@@ -726,10 +1225,24 @@
     els.result = $("scan-result");
     els.manual = $("scan-manual");
     els.manualInput = $("scan-code");
+    els.manualError = $("scan-manual-error");
     els.file = $("scan-file");
     els.camera = $("scan-camera");
     els.form = $("scan-manual");
-    $("scan-enter").addEventListener("click", function () { showManual(true); });
+    els.initial = $("scan-initial");
+    els.reading = $("scan-reading");
+    els.readingTitle = $("scan-reading-title");
+    els.preview = $("scan-preview");
+    els.retry = $("scan-retry");
+    els.sub = $("scan-sub");
+    els.phaseReady = $("scan-phase-ready");
+    els.phaseRead = $("scan-phase-read");
+    var cancel = $("scan-cancel");
+    if (cancel) cancel.addEventListener("click", function () { resetScan(); });
+    var retryCam = $("scan-retry-camera");
+    var retryFile = $("scan-retry-file");
+    if (retryCam) retryCam.addEventListener("click", function () { if (els.camera) els.camera.click(); });
+    if (retryFile) retryFile.addEventListener("click", function () { if (els.file) els.file.click(); });
     bindPicker(els.file);
     bindPicker(els.camera);
     els.form.addEventListener("submit", onManual);
