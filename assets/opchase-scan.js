@@ -17,12 +17,24 @@
   var NAME_MAX_EDIT_SHORT = 1;
   var NAME_MAX_EDIT_LONG = 2;
   var CHECK_NOTE = "Check the number against your card, then match the artwork or PSA label.";
-  var READ_BUDGET_MS = 8000;
+  var READ_BUDGET_DESKTOP = 6000;
+  var READ_BUDGET_PHONE = 10000;
   var activeDeadline = 0;
   var jobStarted = 0;
+  var lastCallMs = 120;
   var slowDevice = false;
   var speedProbed = false;
+  var readerReady = false;
   var canvasCache = new WeakMap();
+  var perf = { detectMs: 0, recMs: 0, detectN: 0, recN: 0, stages: 0, decodeMs: 0 };
+
+  function resetPerf() {
+    perf = { detectMs: 0, recMs: 0, detectN: 0, recN: 0, stages: 0, decodeMs: 0 };
+  }
+
+  function budgetMs() {
+    return slowDevice ? READ_BUDGET_PHONE : READ_BUDGET_DESKTOP;
+  }
 
   function imageCanvas(image) {
     var hit = canvasCache.get(image);
@@ -37,6 +49,25 @@
 
   function pastDeadline() {
     return activeDeadline > 0 && Date.now() > activeDeadline;
+  }
+
+  function stopMarginMs() {
+    return slowDevice ? 500 : 200;
+  }
+
+  function labelReserveMs() {
+    return slowDevice ? 2600 : 1000;
+  }
+
+  function callWouldOverrun(estimate) {
+    if (!(activeDeadline > 0)) return false;
+    var need = Math.max(estimate || 0, lastCallMs) + stopMarginMs();
+    return Date.now() + need > activeDeadline;
+  }
+
+  function noteCall(ms) {
+    if (ms > lastCallMs) lastCallMs = ms;
+    else lastCallMs = Math.round(lastCallMs * 0.6 + ms * 0.4);
   }
 
   var indexData = null;
@@ -557,6 +588,7 @@
       await det.run({ x: new ort.Tensor("float32", probe, [1, 3, 320, 320]) });
       slowDevice = Date.now() - pt >= 90;
       speedProbed = true;
+      readerReady = true;
       return reader;
     })();
     try {
@@ -587,11 +619,12 @@
     });
   }
 
-  function drawScaled(src) {
+  function drawScaled(src, maxLong) {
     var w = src.width || src.naturalWidth;
     var h = src.height || src.naturalHeight;
     var longEdge = Math.max(w, h);
-    var scale = longEdge > 1800 ? 1800 / longEdge : 1;
+    var cap = maxLong || 2800;
+    var scale = longEdge > cap ? cap / longEdge : 1;
     var cw = Math.max(1, Math.round(w * scale));
     var ch = Math.max(1, Math.round(h * scale));
     var canvas = document.createElement("canvas");
@@ -601,6 +634,34 @@
     ctx.drawImage(src, 0, 0, cw, ch);
     if (src.close) src.close();
     return ctx.getImageData(0, 0, cw, ch);
+  }
+
+  function scaleBox(box, fromW, fromH, toW, toH) {
+    return [
+      Math.max(0, Math.round(box[0] * toW / fromW)),
+      Math.max(0, Math.round(box[1] * toH / fromH)),
+      Math.min(toW, Math.round(box[2] * toW / fromW)),
+      Math.min(toH, Math.round(box[3] * toH / fromH))
+    ];
+  }
+
+  function fitCrop(image, box, targetLong) {
+    var crop = cropImage(image, box);
+    var longEdge = Math.max(crop.width, crop.height);
+    if (longEdge < 640) return scaleImage(crop, targetLong || 960);
+    if (longEdge > (targetLong || 1280)) {
+      var scale = (targetLong || 1280) / longEdge;
+      var cw = Math.max(1, Math.round(crop.width * scale));
+      var ch = Math.max(1, Math.round(crop.height * scale));
+      var src = imageCanvas(crop);
+      var canvas = document.createElement("canvas");
+      canvas.width = cw;
+      canvas.height = ch;
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(src, 0, 0, cw, ch);
+      return ctx.getImageData(0, 0, cw, ch);
+    }
+    return crop;
   }
 
   function detTensor(image) {
@@ -700,7 +761,12 @@
       }
     }
     var tensor = new reader.ort.Tensor("float32", data, [1, 3, 48, imgW]);
+    var recT0 = Date.now();
     var out = await reader.rec.run({ x: tensor });
+    var recMs = Date.now() - recT0;
+    perf.recMs += recMs;
+    perf.recN += 1;
+    noteCall(recMs);
     var key = Object.keys(out)[0];
     var tensorOut = out[key];
     var dims = tensorOut.dims;
@@ -728,50 +794,82 @@
   }
 
   async function detectBoxes(image) {
+    var t0 = Date.now();
     var prep = detTensor(image);
     var input = new reader.ort.Tensor("float32", prep.data, [1, 3, prep.nh, prep.nw]);
     var detOut = await reader.det.run({ x: input });
     var detKey = Object.keys(detOut)[0];
     var map = detOut[detKey];
     var mh = map.dims[2], mw = map.dims[3];
-    return findBoxes(map.data, mh, mw, prep.srcW, prep.srcH);
+    var boxes = findBoxes(map.data, mh, mw, prep.srcW, prep.srcH);
+    var detMs = Date.now() - t0;
+    perf.detectMs += detMs;
+    perf.detectN += 1;
+    noteCall(detMs);
+    return boxes;
   }
 
-  async function readImage(image, nearest, boxes) {
-    if (!boxes) boxes = await detectBoxes(image);
+  async function readBoxes(image, nearest, boxes, trim) {
+    if (!boxes) {
+      if (callWouldOverrun(lastCallMs)) return { codes: [], lines: [], reads: [], boxes: [], complete: false };
+      boxes = await detectBoxes(image);
+    }
     var reads = [];
     var crops = [];
+    var complete = true;
     for (var i = 0; i < boxes.length; i++) {
-      if (pastDeadline()) return { codes: [], lines: reads.map(function (r) { return r.text; }) };
+      if (pastDeadline() || callWouldOverrun(lastCallMs)) { complete = false; break; }
       var rec = await recognizeCrop(image, boxes[i], nearest);
       if (rec.text) {
-        reads.push(rec);
+        reads.push({ text: rec.text, scores: rec.scores, box: boxes[i] });
         crops.push({ box: boxes[i], text: rec.text, scores: rec.scores });
       }
     }
     var codes = reliableCodes(reads);
-    if (!codes.length) {
+    if (!codes.length && trim) {
+      var order = [];
       for (var j = 0; j < crops.length; j++) {
         var sample = crops[j].text.toUpperCase().replace(/\s/g, "");
         if (!/[0-9]/.test(sample)) continue;
-        var b = crops[j].box;
+        var codeLike = /(OP|ST|EB|PRB)\d|P-?\d/.test(sample);
+        order.push({ crop: crops[j], rank: codeLike ? 0 : 1 });
+      }
+      order.sort(function (a, b) { return a.rank - b.rank; });
+      var tried = 0;
+      for (var t = 0; t < order.length && tried < 4; t++) {
+        if (order[t].rank !== 0 && tried > 0) break;
+        var b = order[t].crop.box;
         var width = b[2] - b[0];
-        var fracs = [0.08, 0.14, 0.20, 0.28];
+        var fracs = [0.10, 0.18];
         for (var f = 0; f < fracs.length; f++) {
+          if (pastDeadline() || callWouldOverrun(lastCallMs) || tried >= 4) { complete = false; break; }
+          tried++;
           var trimmed = [b[0], b[1], b[2] - Math.round(width * fracs[f]), b[3]];
-          if (pastDeadline()) return { codes: [], lines: reads.map(function (r) { return r.text; }) };
+          if (trimmed[2] - trimmed[0] < 8) continue;
           var again = await recognizeCrop(image, trimmed, nearest);
-          var got = reliableCodes([again]);
+          var got = reliableCodes([{ text: again.text, scores: again.scores }]);
           if (got.length) {
             for (var g = 0; g < got.length; g++) {
               if (codes.indexOf(got[g]) < 0) codes.push(got[g]);
             }
+            if (again.text) reads.push({ text: again.text, scores: again.scores, box: trimmed });
             break;
           }
         }
+        if (codes.length) break;
       }
     }
-    return { codes: codes, lines: reads.map(function (r) { return r.text; }) };
+    return {
+      codes: codes,
+      lines: reads.map(function (r) { return r.text; }),
+      reads: reads,
+      boxes: boxes,
+      complete: complete
+    };
+  }
+
+  async function readImage(image, nearest, boxes) {
+    return readBoxes(image, nearest, boxes, true);
   }
 
   function cropImage(image, box) {
@@ -979,47 +1077,213 @@
     return boxes;
   }
 
-  async function readStable(image, job, deadline, holdBudget) {
-    if (job !== jobSeq || pastDeadline()) return { codes: [], lines: [], passes: [] };
-    var t0 = Date.now();
+  function locateBounds(image) {
+    return listingCardBox(image) || cardBox(image) || contentBounds(image) || [0, 0, image.width, image.height];
+  }
+
+  function lowerBandBox(bounds) {
+    var h = bounds[3] - bounds[1];
+    return [bounds[0], bounds[1] + Math.round(h * 0.78), bounds[2], bounds[3]];
+  }
+
+  function cornerBandBox(bounds) {
+    var w = bounds[2] - bounds[0], h = bounds[3] - bounds[1];
+    return [bounds[0] + Math.round(w * 0.28), bounds[1] + Math.round(h * 0.70), bounds[2], bounds[3]];
+  }
+
+  function labelBandBox(image, bounds) {
+    var h = bounds[3] - bounds[1];
+    var y1 = bounds[1];
+    if (bounds[1] > image.height * 0.06) y1 = Math.max(0, bounds[1] - Math.round(image.height * 0.18));
+    var y2 = Math.min(image.height, bounds[1] + Math.round(h * 0.34));
+    if (y2 - y1 < 32) y2 = Math.min(image.height, y1 + 32);
+    return [bounds[0], y1, bounds[2], y2];
+  }
+
+  function boxKey(box) {
+    return box[0] + "," + box[1] + "," + box[2] + "," + box[3];
+  }
+
+  function pickCandidateBoxes(reads) {
+    var picked = [];
+    var seen = {};
+    function add(box) {
+      if (!box) return;
+      var key = boxKey(box);
+      if (seen[key]) return;
+      seen[key] = 1;
+      picked.push(box);
+    }
+    var codeBoxes = [];
+    var i;
+    for (i = 0; i < reads.length; i++) {
+      var text = reads[i].text || "";
+      var codes = extractCodes(text);
+      var compact = text.toUpperCase().replace(/\s/g, "");
+      var codeLike = codes.length || /(OP|ST|EB|PRB)\d{0,2}-?\d{2,3}/.test(compact) || /P-?\d{2,3}/.test(compact);
+      if (codeLike) {
+        add(reads[i].box);
+        codeBoxes.push(reads[i].box);
+      }
+    }
+    var nameAdds = 0;
+    for (i = 0; i < reads.length && nameAdds < 4; i++) {
+      var line = reads[i].text || "";
+      var letters = line.replace(/[^A-Za-z]/g, "");
+      if (letters.length < 4) continue;
+      var near = false;
+      for (var c = 0; c < codeBoxes.length; c++) {
+        var cb = codeBoxes[c];
+        var rb = reads[i].box;
+        if (rb[3] >= cb[1] - 8 && rb[1] <= cb[3] + Math.round((cb[3] - cb[1]) * 3)) near = true;
+      }
+      if (near || !codeBoxes.length) {
+        add(reads[i].box);
+        nameAdds++;
+      }
+    }
+    return picked;
+  }
+
+  function seenCodes(groups) {
+    var seen = [];
+    for (var i = 0; i < groups.length; i++) {
+      var group = groups[i] || [];
+      for (var j = 0; j < group.length; j++) {
+        if (seen.indexOf(group[j]) < 0) seen.push(group[j]);
+      }
+    }
+    return seen;
+  }
+
+  function decideVotes(votes, lines, seen) {
+    if (!votes.length) return [];
+    var code = votes[0].code;
+    for (var i = 1; i < votes.length; i++) if (votes[i].code !== code) return [];
+    var accepted = [];
+    for (var j = 0; j < votes.length; j++) {
+      var got = confirmCodes(votes[j].groups, lines);
+      if (got.length === 1 && got[0] === code) accepted = got;
+    }
+    if (accepted.length !== 1) return [];
+    for (var k = 0; k < seen.length; k++) {
+      if (seen[k] !== code && nameMatchesLines(seen[k], lines)) return [];
+    }
+    return accepted;
+  }
+
+  function labelLikeLines(lines) {
+    var blob = (lines || []).join(" ").toUpperCase();
+    return blob.indexOf("ONE PIECE") >= 0 || blob.indexOf("ONEPIECE") >= 0 || /\bPSA\b/.test(blob) || /#\s*\d{3}/.test(blob);
+  }
+
+  function labelLineBoxes(reads) {
+    var picked = [];
+    for (var i = 0; i < reads.length; i++) {
+      var text = String(reads[i].text || "");
+      var up = text.toUpperCase();
+      if (/ONE\s*PIECE|PSA|GEM|MT|#\s*\d{3}|20\d{2}/.test(up) || /[A-Z]{4,}/.test(up)) picked.push(reads[i].box);
+    }
+    return picked.length ? picked : reads.map(function (r) { return r.box; });
+  }
+
+  async function confirmRegion(image, job) {
+    if (job !== jobSeq || pastDeadline() || callWouldOverrun(lastCallMs)) return { codes: [], lines: [], groups: [], passes: [], seen: [] };
+    perf.stages += 1;
+    if (callWouldOverrun(lastCallMs)) return { codes: [], lines: [], groups: [], passes: [], seen: [] };
     var boxes = await detectBoxes(image);
-    var base = await readImage(image, false, boxes);
-    var passMs = Date.now() - t0;
-    if (!holdBudget && jobStarted) activeDeadline = Math.min(activeDeadline, jobStarted + (slowDevice ? 7600 : 3600));
+    var base = await readBoxes(image, false, boxes, true);
+    var lines = (base.lines || []).slice();
+    var groups = [base.codes || []];
+    var cand = pickCandidateBoxes(base.reads || []);
+    if (!base.complete || !base.codes || !base.codes.length || !cand.length) {
+      return { codes: [], lines: lines, groups: base.complete ? groups : [], passes: [base.lines || []], seen: base.codes || [] };
+    }
     await yieldUi();
-    if (job !== jobSeq || pastDeadline()) return { codes: [], lines: base.lines, passes: [base.lines] };
-    var gray = await readImage(toGray(image), false, boxes);
+    if (job !== jobSeq || pastDeadline() || callWouldOverrun(lastCallMs)) return { codes: [], lines: lines, groups: [], passes: [base.lines || []], seen: base.codes || [] };
+    var gray = await readBoxes(toGray(image), false, cand, true);
+    lines = lines.concat(gray.lines || []);
+    if (!gray.complete) return { codes: [], lines: lines, groups: [], passes: [base.lines || [], gray.lines || []], seen: seenCodes([base.codes || [], gray.codes || []]) };
+    groups.push(gray.codes || []);
     await yieldUi();
-    if (job !== jobSeq || pastDeadline()) return { codes: [], lines: base.lines.concat(gray.lines), groups: [base.codes, gray.codes], passes: [base.lines, gray.lines] };
-    var nearest = await readImage(image, true, boxes);
-    var lines = base.lines.concat(gray.lines, nearest.lines);
+    if (job !== jobSeq || pastDeadline() || callWouldOverrun(lastCallMs)) return { codes: [], lines: lines, groups: [], passes: [base.lines || [], gray.lines || []], seen: seenCodes(groups) };
+    var nearest = await readBoxes(image, true, cand, true);
+    lines = lines.concat(nearest.lines || []);
+    if (!nearest.complete) return { codes: [], lines: lines, groups: [], passes: [base.lines || [], gray.lines || [], nearest.lines || []], seen: seenCodes(groups.concat([nearest.codes || []])) };
+    groups.push(nearest.codes || []);
+    var early = agreedCodes([base.codes || [], gray.codes || []]);
+    if (early.length === 1 && !(nearest.codes && nearest.codes.length) && job === jobSeq && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+      var retry = await readBoxes(toGray(image), true, cand, true);
+      lines = lines.concat(retry.lines || []);
+      if (retry.complete && retry.codes && retry.codes.length === 1 && retry.codes[0] === early[0]) groups[2] = retry.codes;
+    }
+    var agreed = agreedCodes(groups);
     return {
-      codes: confirmCodes([base.codes, gray.codes, nearest.codes], lines),
+      codes: agreed.length === 1 ? agreed : [],
       lines: lines,
-      groups: [base.codes, gray.codes, nearest.codes],
-      passes: [base.lines, gray.lines, nearest.lines]
+      groups: groups,
+      passes: [base.lines || [], gray.lines || [], nearest.lines || []],
+      seen: seenCodes(groups)
     };
   }
 
-  async function readTiles(image, job, deadline) {
+  async function readLabelBand(image, job) {
+    if (job !== jobSeq || pastDeadline() || callWouldOverrun(lastCallMs)) return { lines: [], passes: [], seen: [], complete: false };
+    perf.stages += 1;
+    var boxes = await detectBoxes(image);
+    var base = await readBoxes(image, false, boxes, false);
+    var baseLines = base.lines || [];
+    if (!base.complete || !labelLikeLines(baseLines)) {
+      return { lines: baseLines, passes: base.complete ? [baseLines] : [], seen: base.codes || [], complete: !!base.complete };
+    }
+    await yieldUi();
+    var grayLines = [];
+    var grayCodes = [];
+    var complete = true;
+    if (job === jobSeq && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+      var grayBoxes = labelLineBoxes(base.reads || []);
+      var gray = await readBoxes(toGray(image), false, grayBoxes, false);
+      grayLines = gray.lines || [];
+      grayCodes = gray.codes || [];
+      complete = !!gray.complete;
+    } else complete = false;
+    return {
+      lines: baseLines.concat(grayLines),
+      passes: complete ? [baseLines, grayLines] : [baseLines],
+      seen: seenCodes([base.codes || [], grayCodes]),
+      complete: complete
+    };
+  }
+
+  async function readStable(image, job) {
+    return confirmRegion(image, job);
+  }
+
+  async function readTiles(image, job) {
     var lines = [];
+    var passes = [];
+    var votes = [];
+    var seen = [];
     var boxes = tileBoxes(image);
-    for (var i = 0; i < boxes.length; i++) {
+    for (var i = 2; i < boxes.length; i++) {
       if (job !== jobSeq || pastDeadline()) break;
-      var tile = scaleImage(cropImage(image, boxes[i]), 960);
-      var views = i === 2 ? [tile, rotateImage(tile, 1)] : [tile];
+      var tile = fitCrop(image, boxes[i], 960);
+      if (Math.max(tile.width, tile.height) < 800) tile = scaleImage(tile, 960);
+      var views = [tile, rotateImage(tile, 1)];
       for (var v = 0; v < views.length; v++) {
         if (job !== jobSeq || pastDeadline()) break;
-        var base = await readImage(views[v], false);
-        lines = lines.concat(base.lines || []);
-        await yieldUi();
-        if (!base.codes || !base.codes.length) continue;
-        var got = await readStable(views[v], job, deadline, false);
+        var got = await confirmRegion(views[v], job);
         lines = lines.concat(got.lines || []);
-        if (got.codes && got.codes.length) return { codes: got.codes, lines: lines, passes: got.passes };
+        passes = passes.concat(got.passes || []);
+        seen = seen.concat(got.seen || []);
+        if (got.codes && got.codes.length === 1 && got.groups && got.groups.length === 3) {
+          votes.push({ code: got.codes[0], groups: got.groups });
+          var decided = decideVotes(votes, lines, seen);
+          if (decided.length) return { codes: decided, lines: lines, passes: passes, votes: votes, seen: seen };
+        }
       }
     }
-    return { codes: [], lines: lines, passes: [] };
+    return { codes: [], lines: lines, passes: passes, votes: votes, seen: seen };
   }
 
   function normLabel(s) {
@@ -1093,13 +1357,50 @@
       if (row.version && parsed.blob.indexOf(row.version) < 0) continue;
       hits.push(row);
     }
-    if (!hits.length) return null;
-    var codes = [];
-    for (var h = 0; h < hits.length; h++) if (codes.indexOf(hits[h].code) < 0) codes.push(hits[h].code);
-    if (codes.length !== 1) return null;
-    var vids = [];
-    for (var v = 0; v < hits.length; v++) if (vids.indexOf(hits[v].vid) < 0) vids.push(hits[v].vid);
-    return { code: codes[0], vid: vids.length === 1 ? vids[0] : "", lang: parsed.lang || "" };
+    if (hits.length) {
+      var codes = [];
+      for (var h = 0; h < hits.length; h++) if (codes.indexOf(hits[h].code) < 0) codes.push(hits[h].code);
+      if (codes.length !== 1) return null;
+      var vids = [];
+      for (var v = 0; v < hits.length; v++) if (vids.indexOf(hits[v].vid) < 0) vids.push(hits[v].vid);
+      return { code: codes[0], vid: vids.length === 1 ? vids[0] : "", lang: parsed.lang || "" };
+    }
+    // Version line unreadable: accept only when year, number, series and name identify one card code.
+    if (!parsed.series || !parsed.year || !parsed.num) return null;
+    var loose = [];
+    for (var n = 0; n < rows.length; n++) {
+      var item = rows[n];
+      if (item.year && item.year !== parsed.year) continue;
+      if (item.num && item.num !== parsed.num) continue;
+      if (!item.series || item.series !== parsed.series) continue;
+      if (!nameMatchesLines(item.code, lines)) continue;
+      loose.push(item);
+    }
+    if (!loose.length) return null;
+    var looseCodes = [];
+    for (var q = 0; q < loose.length; q++) if (looseCodes.indexOf(loose[q].code) < 0) looseCodes.push(loose[q].code);
+    if (looseCodes.length !== 1) return null;
+    return { code: looseCodes[0], vid: "", lang: parsed.lang || "" };
+  }
+
+  function seenConflictsLabel(seen, labelCode) {
+    if (!labelCode) return false;
+    for (var i = 0; i < seen.length; i++) {
+      if (seen[i] && seen[i] !== labelCode) return true;
+    }
+    return false;
+  }
+
+  function unsupportedLabelLang(lineGroups) {
+    var langs = [];
+    for (var i = 0; i < lineGroups.length; i++) {
+      var parsed = parseLabel(lineGroups[i] || []);
+      if (parsed && parsed.lang) langs.push(parsed.lang);
+    }
+    if (langs.length < 2) return "";
+    for (var j = 1; j < langs.length; j++) if (langs[j] !== langs[0]) return "";
+    if (langs[0] === "EN" || langs[0] === "JP") return "";
+    return langs[0];
   }
 
   function labelFromReads(lineGroups) {
@@ -1119,8 +1420,9 @@
   async function onFile(file) {
     if (!file) return;
     var job = ++jobSeq;
-    jobStarted = Date.now();
-    activeDeadline = jobStarted + READ_BUDGET_MS;
+    jobStarted = 0;
+    activeDeadline = 0;
+    resetPerf();
     clearResult();
     hideManual();
     revokeUrls();
@@ -1140,48 +1442,113 @@
     if (els.phaseReady) els.phaseReady.className = "is-done";
     if (els.phaseRead) els.phaseRead.className = "is-current";
     setStatus("Reading the card number…");
-    var deadline = activeDeadline;
     try {
+      var decodeT0 = Date.now();
+      jobStarted = decodeT0;
+      lastCallMs = slowDevice ? 180 : 80;
+      var hardDeadline = jobStarted + budgetMs();
+      activeDeadline = hardDeadline - labelReserveMs();
       var decoded = await decodeFile(file);
-      var image = drawScaled(decoded);
-      var listing = listingCardBox(image);
-      var first;
-      if (listing) {
-        if (!slowDevice && jobStarted) activeDeadline = Math.min(activeDeadline, jobStarted + 4000);
-        var band = scaleImage(cropImage(image, nameBandBox(listing)), 960);
-        first = await readStable(band, job, deadline, true);
-      } else {
-        first = await readStable(image, job, deadline, false);
-      }
-      if (job !== jobSeq) return;
-      if (jobStarted) activeDeadline = Math.min(activeDeadline, jobStarted + (slowDevice ? 7600 : 3600));
-      var codes = first.codes || [];
-      var lines = first.lines || [];
-      var labelHit = null;
-      var second = null;
-      if (!codes.length && Date.now() + 400 <= activeDeadline && !pastDeadline()) {
-        second = await readTiles(image, job, deadline);
-        if (job !== jobSeq) return;
-        lines = lines.concat(second.lines || []);
-        if (second.codes && second.codes.length) {
-          if (first.groups) {
-            var conflict = false;
-            for (var g = 0; g < first.groups.length; g++) {
-              for (var c = 0; c < first.groups[g].length; c++) {
-                if (second.codes.indexOf(first.groups[g][c]) < 0 && first.groups[g][c]) conflict = true;
-              }
-            }
-            codes = conflict ? [] : second.codes;
-          } else codes = second.codes;
+      perf.decodeMs = Date.now() - decodeT0;
+      var image = drawScaled(decoded, 2800);
+      var bounds = locateBounds(image);
+      var lines = [];
+      var passLines = [];
+      var votes = [];
+      var seen = [];
+      var conflict = false;
+
+      function takeStage(stage) {
+        lines = lines.concat(stage.lines || []);
+        if (stage.passes && stage.passes.length) passLines = passLines.concat(stage.passes);
+        seen = seen.concat(stage.seen || []);
+        if (stage.codes && stage.codes.length === 1 && stage.groups && stage.groups.length === 3) {
+          votes.push({ code: stage.codes[0], groups: stage.groups });
         }
       }
-      var passLines = (first.passes || []).slice();
-      if (second && second.passes && second.passes.length) passLines = passLines.concat(second.passes);
-      labelHit = labelFromReads(passLines);
+
+      function noteLabelConflict(labelHit) {
+        if (!labelHit || !labelHit.code) return;
+        for (var i = 0; i < seen.length; i++) {
+          if (seen[i] && seen[i] !== labelHit.code) conflict = true;
+        }
+        for (var v = 0; v < votes.length; v++) {
+          if (votes[v].code && votes[v].code !== labelHit.code) conflict = true;
+        }
+      }
+
+      var numberImg = fitCrop(image, cornerBandBox(bounds), 1100);
+      if (Math.max(numberImg.width, numberImg.height) < 900) numberImg = scaleImage(numberImg, 1100);
+      takeStage(await confirmRegion(numberImg, job));
+      if (job !== jobSeq) return;
+
+      if (!votes.length && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+        var lower = fitCrop(image, lowerBandBox(bounds), 1100);
+        if (Math.max(lower.width, lower.height) < 900) lower = scaleImage(lower, 1100);
+        takeStage(await confirmRegion(lower, job));
+        if (job !== jobSeq) return;
+      }
+
+      activeDeadline = hardDeadline;
+      var labelHit = null;
+      var labelRead = false;
+      if (!pastDeadline() && !callWouldOverrun(lastCallMs)) {
+        var labelImg = fitCrop(image, labelBandBox(image, bounds), 1280);
+        var labelStage = await readLabelBand(labelImg, job);
+        if (job !== jobSeq) return;
+        labelRead = !!(labelStage.complete && labelStage.passes && labelStage.passes.length >= 2);
+        lines = lines.concat(labelStage.lines || []);
+        passLines = passLines.concat(labelStage.passes || []);
+        labelHit = labelFromReads(labelStage.passes || []);
+        noteLabelConflict(labelHit);
+      }
+
+      var codes = conflict ? [] : decideVotes(votes, lines, seen);
+      if (!conflict && labelHit && codes.length === 1 && codes[0] !== labelHit.code) conflict = true;
+      if (conflict) codes = [];
+      else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
+
+      if (!conflict && !codes.length && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+        activeDeadline = hardDeadline - stopMarginMs();
+        var full = await confirmRegion(image, job);
+        if (job !== jobSeq) return;
+        takeStage(full);
+        if (!labelHit) labelHit = labelFromReads(passLines);
+        noteLabelConflict(labelHit);
+        codes = conflict ? [] : decideVotes(votes, lines, seen);
+        if (!conflict && labelHit && codes.length === 1 && codes[0] !== labelHit.code) conflict = true;
+        if (conflict) codes = [];
+        else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
+      }
+
+      if (!conflict && !codes.length && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+        var tiles = await readTiles(image, job);
+        if (job !== jobSeq) return;
+        lines = lines.concat(tiles.lines || []);
+        if (tiles.passes && tiles.passes.length) passLines = passLines.concat(tiles.passes);
+        seen = seen.concat(tiles.seen || []);
+        if (tiles.votes && tiles.votes.length) votes = votes.concat(tiles.votes);
+        if (!labelHit) labelHit = labelFromReads(passLines);
+        noteLabelConflict(labelHit);
+        codes = conflict ? [] : decideVotes(votes, lines, seen);
+        if (conflict) codes = [];
+        else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
+      }
+
+      if (!labelHit) labelHit = labelFromReads(passLines);
+      noteLabelConflict(labelHit);
       if (labelHit && labelHit.lang !== "EN") labelHit.vid = "";
-      if (labelHit && codes.length === 1 && codes[0] !== labelHit.code) codes = [];
-      else if (!codes.length && labelHit) codes = [labelHit.code];
+      if (conflict) codes = [];
+      else if (labelHit && codes.length === 1 && codes[0] !== labelHit.code) {
+        conflict = true;
+        codes = [];
+      } else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
+      if (unsupportedLabelLang(passLines)) codes = [];
+      if (!labelRead || !labelHit) {
+        if (labelHit) labelHit.vid = "";
+      }
       if (pastDeadline() && !codes.length) codes = [];
+      perf.totalMs = jobStarted ? Date.now() - jobStarted : 0;
       revokeUrls();
       setStatus("");
       if (job !== jobSeq) return;
@@ -1252,8 +1619,14 @@
     window.OPChaseScan = {
       showCode: showCode,
       normalizeManual: normalizeManual,
-      extractCodes: extractCodes
+      extractCodes: extractCodes,
+      readerReady: function () { return readerReady; },
+      slowDevice: function () { return slowDevice; },
+      lastStats: function () { return perf; }
     };
+    loadReader().then(function () {
+      if (!jobSeq && els.status && String(els.status.textContent || "").indexOf("Loading the reader") === 0) setStatus("");
+    }).catch(function () {});
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
