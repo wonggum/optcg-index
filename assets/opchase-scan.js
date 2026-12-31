@@ -161,6 +161,9 @@
   function clearResult() {
     els.result.hidden = true;
     els.result.innerHTML = "";
+    els.result.removeAttribute("data-matched-vid");
+    els.result.removeAttribute("data-label-vids");
+    els.result.removeAttribute("data-label-lang");
   }
 
   function escapeHtml(s) {
@@ -177,51 +180,113 @@
     return same > 1;
   }
 
-  function renderVersions(code, source, matchVid) {
+  function thumbHtml(code, row, hero) {
+    if (row[5]) {
+      return "<img src=\"../assets/cardimg/" + escapeHtml(row[5]) + "\" alt=\"\" width=\"" + (hero ? "180" : "80") + "\" height=\"" + (hero ? "252" : "112") + "\">";
+    }
+    return "<span class=\"scan-ver-ph" + (hero ? " is-hero" : "") + "\">" + escapeHtml(code) + "</span>";
+  }
+
+  function versionItemHtml(code, entry, row, hero, matchNote) {
+    var vid = row[0];
+    var href = "../card/" + code.toLowerCase() + "/#p-" + vid;
+    var html = "<li><a class=\"scan-ver" + (hero ? " scan-ver-hero" : "") + "\" href=\"" + escapeHtml(href) + "\" data-version-id=\"" + escapeHtml(vid) + "\" data-scan-code=\"" + escapeHtml(code) + "\">";
+    html += thumbHtml(code, row, hero);
+    html += "<span class=\"scan-ver-text\"><span class=\"scan-ver-name\">" + escapeHtml(row[1]) + "</span>";
+    if (row[2]) html += "<span class=\"scan-ver-sub\">" + escapeHtml(row[2]) + "</span>";
+    if (row[3]) html += "<span class=\"scan-ver-sub\">PSA label: " + escapeHtml(row[3]) + "</span>";
+    if (versionNeedsEntry(entry[1], row) && row[4]) html += "<span class=\"scan-ver-sub\">Card page entry " + escapeHtml(row[4]) + "</span>";
+    if (matchNote) html += "<span class=\"scan-ver-match\">" + escapeHtml(matchNote) + "</span>";
+    html += "<span class=\"scan-ver-open\">Open card page and listings</span></span></a></li>";
+    return html;
+  }
+
+  function renderVersions(code, source, match) {
     var entry = indexData.codes[code];
     if (!entry) return;
+    match = match || {};
+    var matchVid = match.vid || "";
+    var matchVids = match.vids || [];
     var name = entry[0];
     var rows = entry[1].slice();
-    if (matchVid) {
-      rows.sort(function (a, b) {
-        if (a[0] === matchVid) return -1;
-        if (b[0] === matchVid) return 1;
-        return 0;
-      });
-    }
     var html = "<div class=\"scan-summary" + (previewUrl ? "" : " is-text") + "\">";
     if (previewUrl) html += "<img src=\"" + escapeHtml(previewUrl) + "\" alt=\"\">";
     html += "<div><p class=\"scan-kicker\">" + (source === "manual" ? "Card number" : "Card number read") + "</p>";
     html += "<h2 class=\"scan-card-name\" tabindex=\"-1\">" + escapeHtml(name) + "</h2>";
     html += "<p class=\"scan-card-code\">" + escapeHtml(code) + "</p></div></div>";
     hideManual();
-    var count = rows.length;
-    if (count === 1) html += "<div class=\"scan-choose-head\"><h2>Your card</h2><span class=\"scan-count\">1 version</span></div>";
-    else html += "<div class=\"scan-choose-head\"><h2>Choose your version</h2><span class=\"scan-count\">" + count + " versions</span></div>";
-    html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p>";
-    html += "<ul class=\"scan-vers\">";
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var vid = row[0];
-      var href = "../card/" + code.toLowerCase() + "/#p-" + vid;
-      html += "<li><a class=\"scan-ver\" href=\"" + escapeHtml(href) + "\" data-version-id=\"" + escapeHtml(vid) + "\" data-scan-code=\"" + escapeHtml(code) + "\">";
-      if (row[5]) {
-        html += "<img src=\"../assets/cardimg/" + escapeHtml(row[5]) + "\" alt=\"\" width=\"80\" height=\"112\">";
-      }
-      html += "<span class=\"scan-ver-text\"><span class=\"scan-ver-name\">" + escapeHtml(row[1]) + "</span>";
-      if (row[2]) html += "<span class=\"scan-ver-sub\">" + escapeHtml(row[2]) + "</span>";
-      if (row[3]) html += "<span class=\"scan-ver-sub\">PSA label: " + escapeHtml(row[3]) + "</span>";
-      if (versionNeedsEntry(entry[1], row) && row[4]) html += "<span class=\"scan-ver-sub\">Card page entry " + escapeHtml(row[4]) + "</span>";
-      if (matchVid && vid === matchVid) html += "<span class=\"scan-ver-match\">Matches the PSA label</span>";
-      html += "<span class=\"scan-ver-open\">Open card page and listings</span></span></a></li>";
+    var i;
+    if (match.lang === "JP") {
+      matchVid = "";
+      matchVids = [];
+      html += "<div class=\"scan-jp\"><p class=\"scan-kicker\">Japanese card</p>";
+      html += "<p>This PSA label is Japanese. The versions listed here are the English catalog entries, so no English version is selected.</p>";
+      html += "<a class=\"scan-btn scan-primary\" href=\"../japanese/\">See Japanese PSA 10 listings</a></div>";
     }
-    html += "</ul>";
+    if (matchVid) {
+      var hit = null;
+      var rest = [];
+      for (i = 0; i < rows.length; i++) {
+        if (rows[i][0] === matchVid) hit = rows[i];
+        else rest.push(rows[i]);
+      }
+      if (hit) {
+        html += "<div class=\"scan-hero\">";
+        html += thumbHtml(code, hit, true);
+        html += "<div class=\"scan-hero-text\"><p class=\"scan-kicker\">Your version</p>";
+        html += "<h2 class=\"scan-hero-name\">" + escapeHtml(hit[1]) + "</h2>";
+        if (hit[2]) html += "<p class=\"scan-ver-sub\">" + escapeHtml(hit[2]) + "</p>";
+        html += "<p class=\"scan-ver-match\">Matches the PSA label</p>";
+        if (match.lang === "JP") html += "<p class=\"scan-label-lang\">Japanese PSA label</p>";
+        html += "<a class=\"scan-btn scan-primary\" href=\"" + escapeHtml("../card/" + code.toLowerCase() + "/#p-" + hit[0]) + "\" data-version-id=\"" + escapeHtml(hit[0]) + "\" data-scan-code=\"" + escapeHtml(code) + "\">Open card page and listings</a>";
+        html += "</div></div>";
+        if (rest.length) {
+          html += "<details class=\"scan-other\"><summary>Other versions</summary><ul class=\"scan-vers\">";
+          for (i = 0; i < rest.length; i++) html += versionItemHtml(code, entry, rest[i], false, "");
+          html += "</ul></details>";
+        }
+      } else matchVid = "";
+    }
+    if (!matchVid) {
+      var group = [];
+      var other = [];
+      var grouped = matchVids.length > 1;
+      for (i = 0; i < rows.length; i++) {
+        if (grouped && matchVids.indexOf(rows[i][0]) >= 0) group.push(rows[i]);
+        else other.push(rows[i]);
+      }
+      if (grouped && group.length > 1) {
+        html += "<div class=\"scan-choose-head\"><h2>The PSA label points to these versions</h2><span class=\"scan-count\">" + group.length + " versions</span></div>";
+        html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p>";
+        html += "<ul class=\"scan-vers\">";
+        for (i = 0; i < group.length; i++) html += versionItemHtml(code, entry, group[i], false, "");
+        html += "</ul>";
+        if (other.length) {
+          html += "<div class=\"scan-choose-head\"><h2>Other versions</h2><span class=\"scan-count\">" + other.length + " versions</span></div>";
+          html += "<ul class=\"scan-vers\">";
+          for (i = 0; i < other.length; i++) html += versionItemHtml(code, entry, other[i], false, "");
+          html += "</ul>";
+        }
+      } else {
+        var count = rows.length;
+        if (count === 1) html += "<div class=\"scan-choose-head\"><h2>Your card</h2><span class=\"scan-count\">1 version</span></div>";
+        else html += "<div class=\"scan-choose-head\"><h2>Choose your version</h2><span class=\"scan-count\">" + count + " versions</span></div>";
+        html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p>";
+        html += "<ul class=\"scan-vers\">";
+        for (i = 0; i < rows.length; i++) html += versionItemHtml(code, entry, rows[i], false, "");
+        html += "</ul>";
+      }
+    }
     html += afterHtml();
     els.result.innerHTML = html;
     els.result.hidden = false;
     els.result.setAttribute("data-codes", code);
     if (matchVid) els.result.setAttribute("data-matched-vid", matchVid);
     else els.result.removeAttribute("data-matched-vid");
+    if (matchVids.length) els.result.setAttribute("data-label-vids", matchVids.join(","));
+    else els.result.removeAttribute("data-label-vids");
+    if (match.lang) els.result.setAttribute("data-label-lang", match.lang);
+    else els.result.removeAttribute("data-label-lang");
     setPageState("result");
     var title = els.result.querySelector(".scan-card-name");
     if (title) title.focus();
@@ -234,7 +299,7 @@
   }
 
   function bindResult() {
-    var links = els.result.querySelectorAll("a.scan-ver");
+    var links = els.result.querySelectorAll("a.scan-ver, a.scan-primary");
     for (var i = 0; i < links.length; i++) {
       links[i].addEventListener("click", function () { track("scan_pick"); });
     }
@@ -249,9 +314,9 @@
     }
   }
 
-  function renderCodes(codes, source, matchVid) {
+  function renderCodes(codes, source, match) {
     if (codes.length === 1) {
-      renderVersions(codes[0], source, matchVid || "");
+      renderVersions(codes[0], source, match || {});
       return;
     }
     var html = "<h2 tabindex=\"-1\">More than one card number was read. Choose the one on your card.</h2>";
@@ -265,6 +330,8 @@
     els.result.hidden = false;
     els.result.setAttribute("data-codes", codes.join(","));
     els.result.removeAttribute("data-matched-vid");
+    els.result.removeAttribute("data-label-vids");
+    els.result.removeAttribute("data-label-lang");
     setPageState("result");
     var title = els.result.querySelector("h2");
     if (title) title.focus();
@@ -287,6 +354,8 @@
     els.result.hidden = false;
     els.result.setAttribute("data-codes", "");
     els.result.removeAttribute("data-matched-vid");
+    els.result.removeAttribute("data-label-vids");
+    els.result.removeAttribute("data-label-lang");
     if (kind === "unknown") {
       if (els.manualError) {
         els.manualError.hidden = false;
@@ -1287,7 +1356,123 @@
   }
 
   function normLabel(s) {
-    return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    return labelCompact(s).toLowerCase();
+  }
+
+  function digitFixLabel(s) {
+    return String(s || "").toUpperCase().replace(/[A-Z0-9]+/g, function (tok) {
+      if (/[0-9]/.test(tok) && /^[0-9O]+$/.test(tok)) return tok.replace(/O/g, "0");
+      return tok;
+    });
+  }
+
+  function labelCompact(s) {
+    return digitFixLabel(s).replace(/[^A-Z0-9]+/g, "");
+  }
+
+  function labelTokens(s) {
+    var t = digitFixLabel(s).replace(/[^A-Z0-9]+/g, " ").replace(/^\s+|\s+$/g, "");
+    return t ? t.split(/\s+/) : [];
+  }
+
+  function tokensContain(hay, needle) {
+    if (!needle.length || needle.length > hay.length) return false;
+    for (var i = 0; i + needle.length <= hay.length; i++) {
+      var ok = true;
+      for (var j = 0; j < needle.length; j++) {
+        if (hay[i + j] !== needle[j]) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  function splitPsaLabel(label) {
+    var parts = String(label || "").split("·");
+    return { head: parts[0] || "", suffix: parts.length > 1 ? parts.slice(1).join(" ") : "" };
+  }
+
+  function suffixTokensOf(suffix) {
+    var tok = labelTokens(suffix);
+    if (tok.length === 1 && tok[0] === "BASE") return [];
+    return tok;
+  }
+
+  function eventTokensOf(head) {
+    var tok = labelTokens(head);
+    var out = [];
+    for (var i = 0; i < tok.length; i++) {
+      var w = tok[i];
+      if (w === "ONE" || w === "PIECE" || w === "EN" || w === "JP" || w === "ENGLISH" || w === "JAPANESE" || w === "VERSION" || w === "THE" || w === "OF" || w === "PROMOS") continue;
+      if (/^(OP|ST|EB|PRB)\d{2}$/.test(w)) continue;
+      if (/^\d{3}$/.test(w)) continue;
+      out.push(w);
+    }
+    return out;
+  }
+
+  function yearsOf(tokens) {
+    var years = [];
+    for (var i = 0; i < tokens.length; i++) {
+      var found = String(tokens[i] || "").match(/20\d{2}/g) || [];
+      for (var j = 0; j < found.length; j++) if (years.indexOf(found[j]) < 0) years.push(found[j]);
+    }
+    return years;
+  }
+
+  function yearFits(rowYear, ocrYears, eventTok) {
+    if (!rowYear) return true;
+    if (ocrYears.indexOf(rowYear) >= 0) return true;
+    for (var i = 0; i < eventTok.length; i++) {
+      if (/^20\d{2}$/.test(eventTok[i]) && ocrYears.indexOf(eventTok[i]) >= 0) return true;
+    }
+    return false;
+  }
+
+  function suffixMatchesLabel(ocrTok, suffixTok, siblingSuffixes) {
+    if (!suffixTok.length) return true;
+    if (tokensContain(ocrTok, suffixTok)) {
+      for (var i = 0; i < siblingSuffixes.length; i++) {
+        var sib = siblingSuffixes[i];
+        if (sib.length > suffixTok.length && tokensContain(ocrTok, sib) && tokensContain(sib, suffixTok)) return false;
+      }
+      return true;
+    }
+    for (var n = suffixTok.length - 1; n >= 2; n--) {
+      if (tokensContain(ocrTok, suffixTok.slice(0, n))) return true;
+    }
+    return false;
+  }
+
+  function textHasToken(text, tok) {
+    if (!tok) return false;
+    var up = digitFixLabel(text);
+    var re = new RegExp("(^|[^A-Z0-9])" + tok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^A-Z0-9]|$)");
+    return re.test(up);
+  }
+
+  function eventSideFits(ocrCompact, eventTok) {
+    var needOnline = eventTok.indexOf("ONLINE") >= 0;
+    var needOffline = eventTok.indexOf("OFFLINE") >= 0;
+    if (!needOnline && !needOffline) return true;
+    var ocrOnline = ocrCompact.indexOf("ONLINE") >= 0;
+    var ocrOffline = ocrCompact.indexOf("OFFLINE") >= 0;
+    if (needOnline && ocrOffline && !ocrOnline) return false;
+    if (needOffline && ocrOnline && !ocrOffline) return false;
+    if ((needOnline || needOffline) && !ocrOnline && !ocrOffline) return true;
+    if (needOnline && !ocrOnline) return false;
+    if (needOffline && !ocrOffline) return false;
+    return true;
+  }
+
+  function eventMatchesLabel(ocrText, eventTok) {
+    eventTok = uniqueTokens(eventTok || []);
+    if (!eventTok.length) return false;
+    if (!eventSideFits(labelCompact(ocrText), eventTok)) return false;
+    var hit = 0;
+    for (var i = 0; i < eventTok.length; i++) if (textHasToken(ocrText, eventTok[i]) || (eventTok[i].length >= 4 && labelCompact(ocrText).indexOf(eventTok[i]) >= 0)) hit++;
+    if (eventTok.length === 1) return hit === 1;
+    return hit >= 2 && hit * 2 >= eventTok.length;
   }
 
   function buildLabelIndex() {
@@ -1298,13 +1483,13 @@
       if (!Object.prototype.hasOwnProperty.call(codes, code)) continue;
       var rows = codes[code][1];
       for (var i = 0; i < rows.length; i++) {
-        var label = rows[i][3];
-        if (!label) continue;
-        var year = (label.match(/\b(20\d{2})\b/) || [])[1] || "";
-        var num = (label.match(/#\s*(\d{3})\b/) || [])[1] || "";
-        var series = (label.match(/\b(OP|ST|EB|PRB)\s*-?\s*(\d{2})\b/i) || []);
-        var seriesKey = series.length ? (series[1].toUpperCase() + series[2]) : "";
-        var version = label.split("·").pop() || "";
+        var label = rows[i][3] || "";
+        var fixed = digitFixLabel(label || ((rows[i][1] || "") + " " + (rows[i][2] || "")));
+        var year = (fixed.match(/\b(20\d{2})\b/) || [])[1] || "";
+        var num = (fixed.match(/#\s*(\d{3})\b/) || [])[1] || "";
+        var series = (fixed.match(/\b(OP|ST|EB|PRB)\s*-?\s*(\d{2})\b/) || []);
+        var seriesKey = series.length ? (series[1] + series[2]) : "";
+        var parts = splitPsaLabel(label);
         labelIndex.push({
           code: code,
           vid: rows[i][0],
@@ -1312,17 +1497,40 @@
           year: year,
           num: num,
           series: seriesKey,
-          version: normLabel(version),
-          label: label
+          version: normLabel(parts.suffix),
+          suffixTok: suffixTokensOf(parts.suffix),
+          eventTok: eventTokensOf(label ? parts.head : ((rows[i][1] || "") + " " + (rows[i][2] || ""))),
+          label: label,
+          blank: !label,
+          display: rows[i][1] || "",
+          sub: rows[i][2] || "",
+          lang: versionLang(rows[i])
         });
       }
     }
     return labelIndex;
   }
 
+  function siblingSuffixes(code) {
+    var rows = buildLabelIndex();
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].code === code && rows[i].suffixTok.length) out.push(rows[i].suffixTok);
+    }
+    return out;
+  }
+
+  function codeHasBlankLabel(code) {
+    var entry = indexData.codes[code];
+    if (!entry) return true;
+    var rows = entry[1];
+    for (var i = 0; i < rows.length; i++) if (!rows[i][3]) return true;
+    return false;
+  }
+
   function parseLabel(lines) {
     var blob = lines.join(" ");
-    var up = blob.toUpperCase();
+    var up = digitFixLabel(blob);
     var compact = up.replace(/[^A-Z0-9#]+/g, "");
     if (compact.indexOf("ONEPIECE") < 0) return null;
     var year = (compact.match(/(20\d{2})/) || [])[1] || "";
@@ -1340,7 +1548,178 @@
     var seriesM = compact.match(/(OP|ST|EB|PRB)(\d{2})/);
     var series = seriesM ? (seriesM[1] + seriesM[2]) : "";
     if (!year || !num) return null;
-    return { year: year, num: num, lang: lang, series: series, blob: normLabel(blob), text: blob };
+    return { year: year, num: num, lang: lang, series: series, blob: normLabel(blob), tokens: labelTokens(blob), years: yearsOf(labelTokens(blob)), text: blob };
+  }
+
+  function compactDistance(a, b) {
+    if (a === b) return 0;
+    if (!a.length) return b.length;
+    if (!b.length) return a.length;
+    var prev = [];
+    var i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  function compactNear(hay, needle, maxDist) {
+    if (!needle) return false;
+    if (hay.indexOf(needle) >= 0) return true;
+    if (needle.length < 10 || hay.length < needle.length - maxDist) return false;
+    var minLen = Math.max(8, needle.length - maxDist);
+    var maxLen = needle.length + maxDist;
+    for (var len = minLen; len <= maxLen; len++) {
+      if (len > hay.length) break;
+      for (var i = 0; i + len <= hay.length; i++) {
+        if (compactDistance(hay.substr(i, len), needle) <= maxDist) return true;
+      }
+    }
+    return false;
+  }
+
+  function suffixCompactHit(ocrCompact, suffixTok, siblingSuffixes) {
+    if (!suffixTok.length) return true;
+    var suffix = suffixTok.join("");
+    var hit = ocrCompact.indexOf(suffix) >= 0 || compactNear(ocrCompact, suffix, 1);
+    if (!hit) {
+      for (var drop = 1; drop <= 5; drop++) {
+        var pref = suffix.slice(0, suffix.length - drop);
+        if (pref.length >= 12 && ocrCompact.indexOf(pref) >= 0) { hit = true; break; }
+      }
+    }
+    if (!hit) return false;
+    for (var i = 0; i < siblingSuffixes.length; i++) {
+      var sib = siblingSuffixes[i].join("");
+      if (sib.length > suffix.length && sib.indexOf(suffix) >= 0 && (ocrCompact.indexOf(sib) >= 0 || compactNear(ocrCompact, sib, 1))) return false;
+    }
+    return true;
+  }
+
+  function eventTokensWithoutName(eventTok, code) {
+    var entry = indexData.codes[code];
+    var nameTok = entry ? labelTokens(entry[0]) : [];
+    var out = [];
+    for (var i = 0; i < (eventTok || []).length; i++) {
+      if (nameTok.indexOf(eventTok[i]) >= 0) continue;
+      out.push(eventTok[i]);
+    }
+    return out;
+  }
+
+  function uniqueTokens(tokens) {
+    var out = [];
+    for (var i = 0; i < tokens.length; i++) if (out.indexOf(tokens[i]) < 0) out.push(tokens[i]);
+    return out;
+  }
+
+  function eventCompactHit(ocrCompact, eventTok) {
+    eventTok = uniqueTokens(eventTok || []);
+    if (!eventTok.length) return false;
+    if (!eventSideFits(ocrCompact, eventTok)) return false;
+    var joined = eventTok.join("");
+    if (joined.length >= 8 && (ocrCompact.indexOf(joined) >= 0 || compactNear(ocrCompact, joined, 2))) return true;
+    var hit = 0;
+    for (var i = 0; i < eventTok.length; i++) {
+      var tok = eventTok[i];
+      if (tok.length >= 4 && (ocrCompact.indexOf(tok) >= 0 || (tok.length >= 8 && compactNear(ocrCompact, tok, 1)))) hit++;
+    }
+    if (eventTok.length === 1) return hit === 1;
+    return hit >= 2 && hit * 2 >= eventTok.length;
+  }
+
+  function rankWord(suffixTok) {
+    for (var i = 0; i < (suffixTok || []).length; i++) {
+      if (suffixTok[i] === "FINALIST" || suffixTok[i] === "WINNER" || suffixTok[i] === "PARTICIPANT") return suffixTok[i];
+    }
+    return "";
+  }
+
+  function codeNumber(code) {
+    var m = String(code || "").match(/-(\d{3})$/);
+    return m ? m[1] : "";
+  }
+
+  function versionLang(row) {
+    var blob = String(row[1] || "") + " " + String(row[2] || "") + " " + String(row[3] || "");
+    return /JAPANESE/i.test(blob) ? "JP" : "EN";
+  }
+
+  function genericEventToken(tok) {
+    if (!tok || /^20\d{2}$/.test(tok) || tok.length < 3) return true;
+    return tok === "STARTER" || tok === "DECK" || tok === "CARD" || tok === "CARDS" || tok === "PROMO" || tok === "PROMOS" || tok === "PACK" || tok === "SET" || tok === "THE" || tok === "AND" || tok === "VOL" || tok === "ONE" || tok === "PIECE" || tok === "BEST" || tok === "ENGLISH" || tok === "JAPANESE" || tok === "VERSION";
+  }
+
+  function distinctiveHitCount(ocrCompact, tokens) {
+    var hit = 0;
+    for (var i = 0; i < (tokens || []).length; i++) {
+      var tok = tokens[i];
+      if (genericEventToken(tok)) continue;
+      if (ocrCompact.indexOf(tok) >= 0 || (tok.length >= 8 && compactNear(ocrCompact, tok, 1))) hit++;
+    }
+    return hit;
+  }
+
+  function rankWordsIn(text) {
+    var compact = labelCompact(text || "");
+    var words = ["WINNER", "FINALIST", "PARTICIPANT", "CHAMPION"];
+    var out = [];
+    for (var i = 0; i < words.length; i++) if (compact.indexOf(words[i]) >= 0) out.push(words[i]);
+    return out;
+  }
+
+  function rowSearchText(row) {
+    return String(row.label || "") + " " + String(row.display || "") + " " + String(row.sub || "");
+  }
+
+  function rankFitsRow(row, parsed) {
+    var need = rankWordsIn(parsed.text || "");
+    if (!need.length) return true;
+    var have = labelCompact(rowSearchText(row));
+    for (var i = 0; i < need.length; i++) if (have.indexOf(need[i]) < 0) return false;
+    return true;
+  }
+
+  function versionFitsLabel(row, parsed) {
+    var ocrYears = parsed.years || [];
+    var ocrCompact = labelCompact(parsed.text || "");
+    if (!rankFitsRow(row, parsed)) return false;
+    if (row.blank) {
+      var nameTok = eventTokensWithoutName(labelTokens(rowSearchText(row)), row.code);
+      var nameHits = distinctiveHitCount(ocrCompact, nameTok);
+      if (rankWordsIn(parsed.text || "").length && nameHits >= 1) return true;
+      return nameHits >= 2;
+    }
+    if (!yearFits(row.year, ocrYears, row.eventTok)) return false;
+    if (row.num && row.num !== parsed.num) return false;
+    if (parsed.series && row.series && row.series !== parsed.series) return false;
+    var rank = rankWord(row.suffixTok);
+    var ocrHasRank = rankWordsIn(parsed.text || "").length > 0;
+    var sufOk = suffixCompactHit(ocrCompact, row.suffixTok, siblingSuffixes(row.code));
+    if (rank && !ocrHasRank) sufOk = true;
+    if (row.suffixTok.length && !sufOk) return false;
+    var evTok = eventTokensWithoutName(row.eventTok, row.code);
+    var evOk = eventCompactHit(ocrCompact, evTok) || eventMatchesLabel(parsed.text || "", evTok);
+    var distinctive = distinctiveHitCount(ocrCompact, evTok);
+    if (evTok.length && !evOk) {
+      if (!(row.suffixTok.length && sufOk && parsed.series && row.series && row.series === parsed.series)) return false;
+    }
+    if (!row.suffixTok.length && evTok.length && !evOk) return false;
+    if (!row.suffixTok.length && !evTok.length) return false;
+    if (!(row.suffixTok.length && sufOk) && distinctive < 1) return false;
+    return true;
+  }
+
+  function packLabelHit(code, vids, lang) {
+    var uniq = [];
+    for (var i = 0; i < vids.length; i++) if (uniq.indexOf(vids[i]) < 0) uniq.push(vids[i]);
+    return { code: code, vid: uniq.length === 1 ? uniq[0] : "", vids: uniq, lang: lang || "" };
   }
 
   function matchLabel(parsed, lines) {
@@ -1350,37 +1729,71 @@
     var hits = [];
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
-      if (row.year && row.year !== parsed.year) continue;
       if (row.num && row.num !== parsed.num) continue;
+      if (row.blank && parsed.num && codeNumber(row.code) && codeNumber(row.code) !== parsed.num) continue;
       if (parsed.series && row.series && row.series !== parsed.series) continue;
       if (!nameMatchesLines(row.code, lines)) continue;
-      if (row.version && parsed.blob.indexOf(row.version) < 0) continue;
+      if (!versionFitsLabel(row, parsed)) continue;
       hits.push(row);
+    }
+    var jpCode = "";
+    if (parsed.lang === "JP" && hits.length) {
+      var jpCodes = [];
+      for (var jc = 0; jc < hits.length; jc++) if (jpCodes.indexOf(hits[jc].code) < 0) jpCodes.push(hits[jc].code);
+      if (jpCodes.length === 1) jpCode = jpCodes[0];
+      var jpHits = [];
+      for (var jh = 0; jh < hits.length; jh++) if (hits[jh].lang === "JP") jpHits.push(hits[jh]);
+      hits = jpHits;
     }
     if (hits.length) {
       var codes = [];
       for (var h = 0; h < hits.length; h++) if (codes.indexOf(hits[h].code) < 0) codes.push(hits[h].code);
       if (codes.length !== 1) return null;
       var vids = [];
-      for (var v = 0; v < hits.length; v++) if (vids.indexOf(hits[v].vid) < 0) vids.push(hits[v].vid);
-      return { code: codes[0], vid: vids.length === 1 ? vids[0] : "", lang: parsed.lang || "" };
+      for (var v = 0; v < hits.length; v++) vids.push(hits[v].vid);
+      return packLabelHit(codes[0], vids, parsed.lang || "");
     }
-    // Version line unreadable: accept only when year, number, series and name identify one card code.
-    if (!parsed.series || !parsed.year || !parsed.num) return null;
+    if (jpCode) return { code: jpCode, vid: "", vids: [], lang: "JP" };
+    if (!parsed.series || !parsed.year || !parsed.num) return japaneseCardOnly(parsed, lines);
     var loose = [];
     for (var n = 0; n < rows.length; n++) {
       var item = rows[n];
+      if (item.blank) continue;
       if (item.year && item.year !== parsed.year) continue;
       if (item.num && item.num !== parsed.num) continue;
       if (!item.series || item.series !== parsed.series) continue;
       if (!nameMatchesLines(item.code, lines)) continue;
+      if (parsed.lang === "JP" && item.lang !== "JP") continue;
       loose.push(item);
     }
-    if (!loose.length) return null;
+    if (!loose.length) return japaneseCardOnly(parsed, lines);
     var looseCodes = [];
     for (var q = 0; q < loose.length; q++) if (looseCodes.indexOf(loose[q].code) < 0) looseCodes.push(loose[q].code);
-    if (looseCodes.length !== 1) return null;
-    return { code: looseCodes[0], vid: "", lang: parsed.lang || "" };
+    if (looseCodes.length !== 1) return japaneseCardOnly(parsed, lines);
+    var looseVids = [];
+    if (!codeHasBlankLabel(looseCodes[0])) {
+      for (var lv = 0; lv < loose.length; lv++) looseVids.push(loose[lv].vid);
+    }
+    var looseHit = packLabelHit(looseCodes[0], looseVids, parsed.lang || "");
+    looseHit.vid = "";
+    if (looseHit.vids.length < 2) looseHit.vids = [];
+    return looseHit;
+  }
+
+  function japaneseCardOnly(parsed, lines) {
+    if (!parsed || parsed.lang !== "JP") return null;
+    var rows = buildLabelIndex();
+    var codes = [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (row.num && row.num !== parsed.num) continue;
+      if (row.blank && parsed.num && codeNumber(row.code) && codeNumber(row.code) !== parsed.num) continue;
+      if (parsed.series && row.series !== parsed.series) continue;
+      if (!nameMatchesLines(row.code, lines)) continue;
+      if (codes.indexOf(row.code) < 0) codes.push(row.code);
+    }
+    if (codes.length !== 1) return null;
+    return { code: codes[0], vid: "", vids: [], lang: "JP" };
   }
 
   function seenConflictsLabel(seen, labelCode) {
@@ -1403,6 +1816,33 @@
     return langs[0];
   }
 
+  function linesHintJapanese(lineGroups) {
+    var blob = "";
+    for (var i = 0; i < (lineGroups || []).length; i++) blob += " " + (lineGroups[i] || []).join(" ");
+    var compact = digitFixLabel(blob).replace(/[^A-Z0-9]+/g, "");
+    return compact.indexOf("JAPANESE") >= 0 || /ONEPIECE(?:OP|ST|EB|PRB)?\d{0,2}JP/.test(compact);
+  }
+
+  function langsFromReads(lineGroups) {
+    var langs = [];
+    for (var i = 0; i < lineGroups.length; i++) {
+      var parsed = parseLabel(lineGroups[i] || []);
+      if (parsed && parsed.lang) langs.push(parsed.lang);
+    }
+    return langs;
+  }
+
+  function resolveLabelLang(langs, fallback) {
+    var sawJP = false, sawEN = false;
+    for (var i = 0; i < langs.length; i++) {
+      if (langs[i] === "JP") sawJP = true;
+      else if (langs[i] === "EN") sawEN = true;
+    }
+    if (sawJP) return { lang: "JP", conflict: sawEN };
+    if (sawEN) return { lang: "EN", conflict: false };
+    return { lang: fallback || "", conflict: false };
+  }
+
   function labelFromReads(lineGroups) {
     var found = [];
     for (var i = 0; i < lineGroups.length; i++) {
@@ -1414,7 +1854,24 @@
     for (var j = 1; j < found.length; j++) {
       if (found[j].code !== found[0].code) return null;
     }
-    return found[0];
+    var langInfo = resolveLabelLang(langsFromReads(lineGroups), found[0].lang || "");
+    var agreed = found[0].vid || "";
+    var vids = (found[0].vids || []).slice();
+    for (var k = 1; k < found.length; k++) {
+      if (!found[k].vid || found[k].vid !== agreed) agreed = "";
+      var next = [];
+      var other = found[k].vids || [];
+      for (var v = 0; v < vids.length; v++) if (other.indexOf(vids[v]) >= 0) next.push(vids[v]);
+      vids = next;
+    }
+    var vid = "";
+    if (agreed && vids.length === 1 && vids[0] === agreed) vid = agreed;
+    else if (vids.length === 1) vids = [];
+    if (langInfo.conflict || langInfo.lang === "JP") {
+      vid = "";
+      vids = [];
+    }
+    return { code: found[0].code, vid: vid, vids: vids, lang: langInfo.lang || "" };
   }
 
   async function onFile(file) {
@@ -1537,15 +1994,25 @@
 
       if (!labelHit) labelHit = labelFromReads(passLines);
       noteLabelConflict(labelHit);
-      if (labelHit && labelHit.lang !== "EN") labelHit.vid = "";
       if (conflict) codes = [];
       else if (labelHit && codes.length === 1 && codes[0] !== labelHit.code) {
         conflict = true;
         codes = [];
       } else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
       if (unsupportedLabelLang(passLines)) codes = [];
+      if (!conflict && codes.length === 1 && linesHintJapanese(passLines)) {
+        if (!labelHit) labelHit = { code: codes[0], vid: "", vids: [], lang: "JP" };
+        else if (labelHit.code === codes[0]) {
+          labelHit.lang = "JP";
+          labelHit.vid = "";
+          labelHit.vids = [];
+        }
+      }
       if (!labelRead || !labelHit) {
-        if (labelHit) labelHit.vid = "";
+        if (labelHit) {
+          labelHit.vid = "";
+          labelHit.vids = [];
+        }
       }
       if (pastDeadline() && !codes.length) codes = [];
       perf.totalMs = jobStarted ? Date.now() - jobStarted : 0;
@@ -1554,9 +2021,11 @@
       if (job !== jobSeq) return;
       if (codes.length) {
         track("scan_ok");
-        var matchVid = "";
-        if (labelHit && labelHit.lang === "EN" && labelHit.code === codes[0] && labelHit.vid) matchVid = labelHit.vid;
-        renderCodes(codes, "ocr", matchVid);
+        var match = {};
+        if (labelHit && (labelHit.lang === "EN" || labelHit.lang === "JP") && labelHit.code === codes[0]) {
+          match = { vid: labelHit.lang === "JP" ? "" : (labelHit.vid || ""), vids: labelHit.lang === "JP" ? [] : (labelHit.vids || []), lang: labelHit.lang || "" };
+        }
+        renderCodes(codes, "ocr", match);
       } else {
         track("scan_fail");
         renderMiss("miss");
