@@ -1515,7 +1515,7 @@ var T=0;function q(){if(!T)T=setTimeout(function(){T=0;img()},50)}
 ["opc:listings","opc:tierlab","opc:repage"].forEach(function(e){document.addEventListener(e,q)});window.addEventListener("load",q);q()
 /* K3: short placeholder on phones (<600px); desktop text unchanged */
 var Q=document.getElementById("q"),MQ=window.matchMedia&&matchMedia("(max-width:599px)");
-if(Q&&MQ){var P0=Q.getAttribute("placeholder");var ph=function(){Q.setAttribute("placeholder",MQ.matches?"Search card # or name":P0)};ph();if(MQ.addEventListener)MQ.addEventListener("change",ph);else if(MQ.addListener)MQ.addListener(ph)}
+if(Q&&MQ){var P0=Q.getAttribute("placeholder");var ph=function(){Q.setAttribute("placeholder",MQ.matches?"Card # or name":P0)};ph();if(MQ.addEventListener)MQ.addEventListener("change",ph);else if(MQ.addListener)MQ.addListener(ph)}
 /* K4: top + bottom "Show all {N} {Tier} →" (N = the selected tab's count); same href; click = the HP1 expand (data-hp1open on the tier section) */
 var TN={grail:"Grail",premium:"Premium",core:"Core"};  /* links are looked up on each pass: the bottom cap is parsed after this script */
 /* N = listings in that tier once expanded (same rule as the HP1 pass: shown, not v4-deduped/fallback, not hp1-duplicate); only the tier decides it (K4 note) */
