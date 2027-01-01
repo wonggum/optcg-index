@@ -375,10 +375,18 @@
 
   function resetScan() {
     jobSeq++;
+    IMAGE_JOB++;
+    closeCamera(false);
     revokeUrls();
     clearPreview();
     clearResult();
     setStatus("");
+    SHOT_KIND = "whole";
+    CLOSEUP_USED = false;
+    FIRST_CARD_LINES = [];
+    FIRST_CARD_NAME = false;
+    MISS_KIND = "";
+    setCardMode("raw");
     if (els.file) els.file.value = "";
     if (els.camera) els.camera.value = "";
     if (els.manualInput) els.manualInput.value = "";
@@ -386,12 +394,16 @@
     setPageState("initial");
   }
 
-  function bindPicker(input) {
+  function bindPicker(input, kind) {
     if (!input) return;
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
       input.value = "";
-      onFile(file);
+      if (!file) {
+        if (MISS_KIND === "miss") renderMiss("miss");
+        return;
+      }
+      beginShot(file, kind || "whole");
     });
   }
 
@@ -1885,7 +1897,7 @@
     revokeUrls();
     showPreview(file);
     setPageState("reading");
-    if (els.readingTitle) els.readingTitle.textContent = "Reading the card number…";
+    if (els.readingTitle) els.readingTitle.textContent = CARD_MODE === "psa" ? "Reading the PSA label…" : "Reading the card number…";
     try {
       await loadReader();
     } catch (err) {
@@ -1898,7 +1910,7 @@
     if (job !== jobSeq) return;
     if (els.phaseReady) els.phaseReady.className = "is-done";
     if (els.phaseRead) els.phaseRead.className = "is-current";
-    setStatus("Reading the card number…");
+    setStatus(CARD_MODE === "psa" ? "Reading the PSA label…" : "Reading the card number…");
     try {
       var decodeT0 = Date.now();
       jobStarted = decodeT0;
@@ -1924,6 +1936,14 @@
         }
       }
 
+      var labelHit = null;
+      var labelRead = false;
+      LAST_OCR_LINES = [];
+      LAST_VOTES = votes;
+      if (SHOT_KIND === "closeup" && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+        takeStage(await confirmRegion(image, job));
+        if (job !== jobSeq) return;
+      }
       function noteLabelConflict(labelHit) {
         if (!labelHit || !labelHit.code) return;
         for (var i = 0; i < seen.length; i++) {
@@ -1947,16 +1967,16 @@
       }
 
       activeDeadline = hardDeadline;
-      var labelHit = null;
-      var labelRead = false;
       if (!pastDeadline() && !callWouldOverrun(lastCallMs)) {
         var labelImg = fitCrop(image, labelBandBox(image, bounds), 1280);
         var labelStage = await readLabelBand(labelImg, job);
         if (job !== jobSeq) return;
-        labelRead = !!(labelStage.complete && labelStage.passes && labelStage.passes.length >= 2);
+        labelRead = labelRead || !!(labelStage.complete && labelStage.passes && labelStage.passes.length >= 2);
         lines = lines.concat(labelStage.lines || []);
         passLines = passLines.concat(labelStage.passes || []);
-        labelHit = labelFromReads(labelStage.passes || []);
+        var bandHit = labelFromReads(labelStage.passes || []);
+        if (!labelHit) labelHit = bandHit;
+        else if (bandHit && bandHit.code === labelHit.code && (bandHit.vid || (bandHit.vids && bandHit.vids.length)) && !(labelHit.vid || (labelHit.vids && labelHit.vids.length))) labelHit = bandHit;
         noteLabelConflict(labelHit);
       }
 
@@ -1999,7 +2019,36 @@
         conflict = true;
         codes = [];
       } else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
+      if (CARD_MODE === "psa" && !conflict && !codes.length && !pastDeadline() && !callWouldOverrun(lastCallMs)) {
+        var psaFull = await readLabelBand(image, job);
+        if (job !== jobSeq) return;
+        lines = lines.concat(psaFull.lines || []);
+        if (psaFull.passes && psaFull.passes.length) passLines = passLines.concat(psaFull.passes);
+        var psaHit = labelFromReads(psaFull.passes || []);
+        if (psaFull.complete && psaFull.passes && psaFull.passes.length >= 2) labelRead = true;
+        if (!labelHit) labelHit = psaHit;
+        else if (psaHit && psaHit.code === labelHit.code && (psaHit.vid || (psaHit.vids && psaHit.vids.length)) && !(labelHit.vid || (labelHit.vids && labelHit.vids.length))) labelHit = psaHit;
+        noteLabelConflict(labelHit);
+        if (conflict) codes = [];
+        else if (!codes.length && labelHit && !seenConflictsLabel(seen, labelHit.code)) codes = [labelHit.code];
+      }
       if (unsupportedLabelLang(passLines)) codes = [];
+      LAST_OCR_LINES = lines.slice();
+      LAST_VOTES = votes.slice();
+      LAST_SEEN = seen.slice();
+      var pickCode = "";
+      if (!codes.length && !conflict && SHOT_KIND === "closeup") {
+        var voteCode = agreedVoteCode(votes);
+        if (voteCode && seen.indexOf(voteCode) >= 0) {
+          if (nameWasRead(lines)) {
+            codes = [];
+          } else if (FIRST_CARD_NAME && nameMatchesLines(voteCode, FIRST_CARD_LINES)) {
+            codes = [voteCode];
+          } else if (!FIRST_CARD_NAME) {
+            pickCode = voteCode;
+          }
+        }
+      }
       if (!conflict && codes.length === 1 && linesHintJapanese(passLines)) {
         if (!labelHit) labelHit = { code: codes[0], vid: "", vids: [], lang: "JP" };
         else if (labelHit.code === codes[0]) {
@@ -2026,7 +2075,14 @@
           match = { vid: labelHit.lang === "JP" ? "" : (labelHit.vid || ""), vids: labelHit.lang === "JP" ? [] : (labelHit.vids || []), lang: labelHit.lang || "" };
         }
         renderCodes(codes, "ocr", match);
+      } else if (pickCode) {
+        track("scan_ok");
+        renderVersions(pickCode, "ocr", { pickOnly: true });
       } else {
+        if (SHOT_KIND !== "closeup") {
+          FIRST_CARD_LINES = lines.slice();
+          FIRST_CARD_NAME = nameWasRead(FIRST_CARD_LINES);
+        }
         track("scan_fail");
         renderMiss("miss");
       }
@@ -2077,10 +2133,13 @@
     if (cancel) cancel.addEventListener("click", function () { resetScan(); });
     var retryCam = $("scan-retry-camera");
     var retryFile = $("scan-retry-file");
-    if (retryCam) retryCam.addEventListener("click", function () { if (els.camera) els.camera.click(); });
-    if (retryFile) retryFile.addEventListener("click", function () { if (els.file) els.file.click(); });
-    bindPicker(els.file);
-    bindPicker(els.camera);
+    if (retryCam) retryCam.addEventListener("click", function () { requestShot("whole", retryCam); });
+    if (retryFile) retryFile.addEventListener("click", function () { openAlbum("whole"); });
+    bindPicker(els.file, "whole");
+    bindPicker(els.camera, "whole");
+    bindPicker($("scan-close-file"), "closeup");
+    bindPicker($("scan-close-camera"), "closeup");
+    bindScanUi();
     els.form.addEventListener("submit", onManual);
     track("scan_open");
     var res = await fetch("../assets/scan-index.json");
@@ -2096,6 +2155,733 @@
     loadReader().then(function () {
       if (!jobSeq && els.status && String(els.status.textContent || "").indexOf("Loading the reader") === 0) setStatus("");
     }).catch(function () {});
+  }
+
+
+  var CARD_MODE = "raw";
+  var SHOT_KIND = "whole";
+  var CLOSEUP_USED = false;
+  var FIRST_CARD_LINES = [];
+  var FIRST_CARD_NAME = false;
+  var LAST_OCR_LINES = [];
+  var LAST_VOTES = [];
+  var LAST_SEEN = [];
+  var MISS_KIND = "";
+  var IMAGE_JOB = 0;
+  var MAP_CACHE = {};
+  var SWITCH_CACHE = null;
+  var PAIRS_CACHE = null;
+  var CAM_STREAM = null;
+  var CAM_KIND = "whole";
+  var CAM_OPENER = null;
+  var CAM_PENDING = 0;
+  var PREFER_SYSTEM_CAMERA = false;
+  var ENTRY_RE = /^((?:OP|EB|ST|PRB)[0-9]{2}|P)-([0-9]{3})(?:_p([0-9]{1,2})|_r([1-9]))?$/;
+  var ALT_RE = /^(\S(?:.*\S)?) ((?:OP|EB|ST|PRB)[0-9]{2}-[0-9]{3}|P-[0-9]{3}) (Version|Reprint) ([0-9]{1,2}) \(([A-Z]{1,4}(?: CARD)?)\) official card image$/;
+  var BD_RE = /^https:\/\/en\.onepiece-cardgame\.com\/cardlist\/\?(?:series=[0-9]{6}&)?freewords=((?:(?:OP|EB|ST|PRB)[0-9]{2}|P)-[0-9]{3})$/;
+  var SHA_RE = /^[0-9a-f]{64}$/;
+  var TCGP_RE = /^p-(?:(?:OP|EB|ST|PRB)[0-9]{2}|P)-[0-9]{3}_tcgp[0-9]+$/;
+  var HINT_BOTTOM = "Photograph the bottom strip of the card. Include the card name and the card number.";
+
+  function webCameraSupported() {
+    return !PREFER_SYSTEM_CAMERA && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+
+  function setCardMode(mode) {
+    CARD_MODE = mode === "psa" ? "psa" : "raw";
+    var rawBtn = $("scan-mode-raw");
+    var psaBtn = $("scan-mode-psa");
+    if (rawBtn) rawBtn.setAttribute("aria-pressed", CARD_MODE === "raw" ? "true" : "false");
+    if (psaBtn) psaBtn.setAttribute("aria-pressed", CARD_MODE === "psa" ? "true" : "false");
+    var camRaw = $("scan-cam-raw");
+    var camPsa = $("scan-cam-psa");
+    if (camRaw) camRaw.setAttribute("aria-pressed", CARD_MODE === "raw" ? "true" : "false");
+    if (camPsa) camPsa.setAttribute("aria-pressed", CARD_MODE === "psa" ? "true" : "false");
+    var lead = $("scan-hint-lead");
+    var body = $("scan-hint-body");
+    var extra = $("scan-hint-extra");
+    var rawFig = $("scan-diagram-raw");
+    var psaFig = $("scan-diagram-psa");
+    if (CARD_MODE === "psa") {
+      if (lead) lead.textContent = "Photograph the PSA label.";
+      if (body) body.textContent = "The label at the top of the slab shows the card number and version name. Fit the whole label inside the frame and avoid glare.";
+      if (extra) extra.hidden = true;
+      if (rawFig) rawFig.hidden = true;
+      if (psaFig) psaFig.hidden = false;
+    } else {
+      if (lead) lead.textContent = "Photograph the whole card.";
+      if (body) body.textContent = "Hold the phone straight above the card. Fit the entire card inside the frame.";
+      if (extra) {
+        extra.hidden = false;
+        extra.textContent = "PSA slab? Choose PSA slab and photograph the PSA label.";
+      }
+      if (rawFig) rawFig.hidden = false;
+      if (psaFig) psaFig.hidden = true;
+    }
+    if (camIsOpen() && CAM_KIND !== "closeup") updateCameraChrome();
+  }
+
+  function camIsOpen() {
+    var layer = $("scan-cam");
+    return !!(layer && !layer.hidden);
+  }
+
+  function stopCamera() {
+    CAM_PENDING++;
+    if (CAM_STREAM) {
+      var tracks = CAM_STREAM.getTracks();
+      for (var i = 0; i < tracks.length; i++) {
+        try { tracks[i].stop(); } catch (e) {}
+      }
+      CAM_STREAM = null;
+    }
+    var video = $("scan-cam-video");
+    if (video) {
+      try { video.pause(); } catch (e) {}
+      video.srcObject = null;
+    }
+    var cap = $("scan-cam-capture");
+    if (cap) cap.disabled = true;
+  }
+
+  function closeCamera(restoreFocus) {
+    stopCamera();
+    var layer = $("scan-cam");
+    if (layer) layer.hidden = true;
+    document.body.classList.remove("scan-cam-lock");
+    if (restoreFocus && CAM_OPENER && CAM_OPENER.focus) {
+      try { CAM_OPENER.focus(); } catch (e) {}
+    }
+  }
+
+  function cameraHintText() {
+    if (CAM_KIND === "closeup") return HINT_BOTTOM;
+    if (CARD_MODE === "psa") return "Fit the whole PSA label in the frame, including the card number and version name.";
+    return "Fit the whole card in the frame. Keep it straight and include all four corners.";
+  }
+
+  function updateCameraChrome() {
+    var hint = $("scan-cam-hint");
+    if (hint) hint.textContent = cameraHintText();
+    var modes = $("scan-cam-modes");
+    if (modes) modes.hidden = CAM_KIND === "closeup";
+    var frame = $("scan-cam-frame");
+    if (frame) {
+      frame.className = "scan-cam-frame" + (CAM_KIND === "closeup" ? " is-close" : (CARD_MODE === "psa" ? " is-psa" : " is-raw"));
+    }
+    var left = $("scan-cam-mark-left");
+    var right = $("scan-cam-mark-right");
+    if (CAM_KIND === "closeup") {
+      if (left) { left.hidden = false; left.textContent = "Card name"; }
+      if (right) { right.hidden = false; right.textContent = "Card number"; }
+    } else if (CARD_MODE === "raw") {
+      if (left) left.hidden = true;
+      if (right) { right.hidden = false; right.textContent = "Card number"; }
+    } else {
+      if (left) left.hidden = true;
+      if (right) right.hidden = true;
+    }
+    layoutViewfinder();
+  }
+
+  function layoutViewfinder() {
+    var video = $("scan-cam-video");
+    var stage = $("scan-cam-stage");
+    var frame = $("scan-cam-frame");
+    var shade = $("scan-cam-shade");
+    if (!video || !stage || !frame) return;
+    var sw = stage.clientWidth;
+    var sh = stage.clientHeight;
+    var vw = video.videoWidth || 0;
+    var vh = video.videoHeight || 0;
+    var dw = sw;
+    var dh = sh;
+    var dx = 0;
+    var dy = 0;
+    if (vw && vh && sw && sh) {
+      var scale = Math.min(sw / vw, sh / vh);
+      dw = vw * scale;
+      dh = vh * scale;
+      dx = (sw - dw) / 2;
+      dy = (sh - dh) / 2;
+    }
+    var fw;
+    var fh;
+    if (CAM_KIND === "closeup" || CARD_MODE === "psa") {
+      fw = dw * 0.92;
+      fh = fw * 2 / 5;
+      if (fh > dh * 0.92) {
+        fh = dh * 0.92;
+        fw = fh * 5 / 2;
+      }
+    } else {
+      fh = dh * 0.90;
+      fw = fh * 63 / 88;
+      if (fw > dw * 0.92) {
+        fw = dw * 0.92;
+        fh = fw * 88 / 63;
+      }
+    }
+    var fx = dx + (dw - fw) / 2;
+    var fy = dy + (dh - fh) / 2;
+    frame.style.left = fx + "px";
+    frame.style.top = fy + "px";
+    frame.style.width = fw + "px";
+    frame.style.height = fh + "px";
+    if (shade) {
+      shade.style.left = dx + "px";
+      shade.style.top = dy + "px";
+      shade.style.width = dw + "px";
+      shade.style.height = dh + "px";
+    }
+  }
+
+  function showCameraFallback() {
+    closeCamera(false);
+    var note = $("scan-cam-fallback");
+    if (note) {
+      note.hidden = false;
+      note.textContent = "Camera preview is not available. Use your phone camera or choose a photo.";
+    }
+    var phone = $("scan-use-phone");
+    var choose = $("scan-fallback-choose");
+    if (phone) phone.hidden = false;
+    if (choose) choose.hidden = false;
+  }
+
+  function openCamera(kind, opener) {
+    CAM_KIND = kind || "whole";
+    CAM_OPENER = opener || null;
+    var note = $("scan-cam-fallback");
+    if (note) note.hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showCameraFallback();
+      return;
+    }
+    var layer = $("scan-cam");
+    var video = $("scan-cam-video");
+    if (!layer || !video) return;
+    layer.hidden = false;
+    document.body.classList.add("scan-cam-lock");
+    updateCameraChrome();
+    var cap = $("scan-cam-capture");
+    if (cap) cap.disabled = true;
+    var token = ++CAM_PENDING;
+    navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+    }).then(function (stream) {
+      if (token !== CAM_PENDING || !camIsOpen()) {
+        var tracks = stream.getTracks();
+        for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+        return;
+      }
+      CAM_STREAM = stream;
+      video.srcObject = stream;
+      video.setAttribute("playsinline", "");
+      video.muted = true;
+      var play = video.play();
+      if (play && play.catch) play.catch(function () {});
+      video.onloadedmetadata = function () {
+        layoutViewfinder();
+        if (cap && video.videoWidth) cap.disabled = false;
+      };
+      if (video.videoWidth && cap) cap.disabled = false;
+      layoutViewfinder();
+      var closeBtn = $("scan-cam-close");
+      if (closeBtn) closeBtn.focus();
+    }).catch(function () {
+      if (token !== CAM_PENDING) return;
+      showCameraFallback();
+    });
+  }
+
+  function captureCamera() {
+    var video = $("scan-cam-video");
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+    var canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    var ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    var kind = CAM_KIND;
+    canvas.toBlob(function (blob) {
+      closeCamera(false);
+      if (!blob) return;
+      var file = new File([blob], "scan-frame.jpg", { type: "image/jpeg" });
+      beginShot(file, kind);
+    }, "image/jpeg", 0.92);
+  }
+
+  function beginShot(file, kind) {
+    if (!file) return;
+    SHOT_KIND = kind || "whole";
+    if (SHOT_KIND === "closeup") CLOSEUP_USED = true;
+    onFile(file);
+  }
+
+  function openSystemCamera(kind) {
+    var input = kind === "closeup" ? $("scan-close-camera") : $("scan-camera");
+    if (input) input.click();
+  }
+
+  function openAlbum(kind) {
+    var input = kind === "closeup" ? $("scan-close-file") : $("scan-file");
+    if (input) input.click();
+  }
+
+  function requestShot(kind, opener) {
+    if (webCameraSupported()) openCamera(kind, opener);
+    else showCameraFallback();
+  }
+
+  function nameWasRead(lines) {
+    if (!indexData || !indexData.codes) return false;
+    var code;
+    for (code in indexData.codes) {
+      if (Object.prototype.hasOwnProperty.call(indexData.codes, code) && nameMatchesLines(code, lines || [])) return true;
+    }
+    return false;
+  }
+
+  function agreedVoteCode(votes) {
+    if (!votes || !votes.length) return "";
+    var code = votes[0].code;
+    for (var i = 1; i < votes.length; i++) if (votes[i].code !== code) return "";
+    if (!code || !indexData.codes[code]) return "";
+    return code;
+  }
+
+  function verOfEntry(eid) {
+    var m = ENTRY_RE.exec(eid);
+    if (!m) return 0;
+    if (m[4] !== undefined) return parseInt(m[4], 10);
+    return m[3] === undefined ? 1 : (parseInt(m[3], 10) + 1);
+  }
+
+  function baseRec(e, code) {
+    if (!e || typeof e !== "object") return null;
+    if (typeof e.entry_id !== "string") return null;
+    var em = ENTRY_RE.exec(e.entry_id);
+    if (!em) return null;
+    var want = "assets/cardimg/" + em[1].toLowerCase() + "/" + e.entry_id + ".webp";
+    if (typeof e.src !== "string" || e.src !== want) return null;
+    if (typeof e.alt !== "string") return null;
+    if (typeof window.OPC_AOK !== "function") return null;
+    var ok = false;
+    try { ok = !!window.OPC_AOK(e.alt); } catch (err) { ok = false; }
+    if (!ok) return null;
+    var am = ALT_RE.exec(e.alt);
+    if (!am || am[2] !== em[1] + "-" + em[2] || am[2] !== code) return null;
+    var n = verOfEntry(e.entry_id);
+    if (!n) return null;
+    if (em[4] !== undefined) {
+      if (am[3] !== "Reprint" || parseInt(am[4], 10) !== n) return null;
+    } else if (am[3] !== "Version" || parseInt(am[4], 10) !== n) return null;
+    if (typeof e.sha256 !== "string" || !SHA_RE.test(e.sha256)) return null;
+    if (typeof e.w !== "number" || typeof e.h !== "number" || !isFinite(e.w) || !isFinite(e.h)) return null;
+    if (Math.floor(e.w) !== e.w || Math.floor(e.h) !== e.h) return null;
+    if (!(e.w > 0 && e.w <= 1200 && e.h > 0 && e.h <= 1700)) return null;
+    return e;
+  }
+
+  function countEntries(map) {
+    var counts = {};
+    var k;
+    if (!map) return counts;
+    for (k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+      var e = map[k];
+      if (e && typeof e === "object" && typeof e.entry_id === "string") counts[e.entry_id] = (counts[e.entry_id] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function ownAid(aid, code) {
+    return aid === "p-" + code || aid.indexOf("p-" + code + "_") === 0;
+  }
+
+  function fetchJson(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("bad");
+      return r.json();
+    });
+  }
+
+  function loadSwitch() {
+    if (SWITCH_CACHE) return Promise.resolve(SWITCH_CACHE);
+    return fetchJson("../assets/opchase-cardimg.json").then(function (sw) {
+      SWITCH_CACHE = sw;
+      return sw;
+    }).catch(function () { return null; });
+  }
+
+  function loadPairs() {
+    if (PAIRS_CACHE) return Promise.resolve(PAIRS_CACHE);
+    return fetchJson("../assets/cardimg/tcgp_match.json").then(function (pairs) {
+      PAIRS_CACHE = pairs;
+      return pairs;
+    }).catch(function () { return null; });
+  }
+
+  function loadMap(key) {
+    if (MAP_CACHE[key]) return Promise.resolve(MAP_CACHE[key]);
+    return fetchJson("../assets/cardimg/map/" + key + ".json").then(function (d) {
+      MAP_CACHE[key] = d;
+      return d;
+    }).catch(function () { return null; });
+  }
+
+  function loadCardPage(code) {
+    return fetch("../card/" + code.toLowerCase() + "/", { cache: "no-cache" }).then(function (r) {
+      if (!r.ok) throw new Error("bad");
+      return r.text();
+    }).catch(function () { return ""; });
+  }
+
+  function articleOk(html, aid, code) {
+    if (!html) return false;
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    var arts = doc.querySelectorAll("article.pcard");
+    var found = [];
+    for (var i = 0; i < arts.length; i++) {
+      if (arts[i].id === aid) found.push(arts[i]);
+    }
+    if (found.length !== 1) return false;
+    var links = found[0].querySelectorAll("a.bd-btn");
+    if (links.length !== 1) return false;
+    var href = links[0].getAttribute("href") || "";
+    var m = BD_RE.exec(href);
+    return !!(m && m[1] === code);
+  }
+
+  function resolveVersion(code, vid, sw, map, pairs, pageHtml) {
+    var key = code.indexOf("P-") === 0 ? "p" : code.split("-")[0].toLowerCase();
+    var on = sw && sw.on === true && sw.v === 3 && Array.isArray(sw.sets) && sw.ph && typeof sw.ph === "object" && sw.sets.indexOf(key) >= 0;
+    var ok = on && map && map.v === 3 && map.key === key && map.card && typeof map.card === "object" && map.chase && typeof map.chase === "object";
+    if (!ok) return null;
+    var page = "card/" + code.toLowerCase() + "/";
+    var P = map.card[page] && typeof map.card[page] === "object" ? map.card[page] : {};
+    var aliases = map.card_alias && typeof map.card_alias === "object" ? map.card_alias : {};
+    var A = aliases[page] && typeof aliases[page] === "object" ? aliases[page] : {};
+    var pc = countEntries(P);
+    var ac = countEntries(A);
+    var aid = "p-" + vid;
+    var rec = null;
+    if (Object.prototype.hasOwnProperty.call(P, aid)) {
+      rec = baseRec(P[aid], code);
+      if (!(rec && pc[rec.entry_id] === 1 && ownAid(aid, code))) rec = null;
+    } else if (TCGP_RE.test(aid) && aid.indexOf("p-" + code + "_tcgp") === 0 && pairs && pairs.v === 1 && pairs.pairs && typeof pairs.pairs[aid] === "string" && Object.prototype.hasOwnProperty.call(P, pairs.pairs[aid])) {
+      rec = baseRec(P[pairs.pairs[aid]], code);
+      if (!(rec && pc[rec.entry_id] === 1)) rec = null;
+    } else if (Object.prototype.hasOwnProperty.call(A, aid)) {
+      rec = baseRec(A[aid], code);
+      if (!(rec && ac[rec.entry_id] === 1 && ownAid(aid, code))) rec = null;
+    }
+    if (!rec) return null;
+    if (!articleOk(pageHtml, aid, code)) return null;
+    return rec;
+  }
+
+  function paintImages(code, job) {
+    var key = code.indexOf("P-") === 0 ? "p" : code.split("-")[0].toLowerCase();
+    Promise.all([loadSwitch(), loadMap(key), loadPairs(), loadCardPage(code)]).then(function (got) {
+      if (job !== IMAGE_JOB) return;
+      var sw = got[0];
+      var map = got[1];
+      var pairs = got[2];
+      var pageHtml = got[3];
+      var links = els.result.querySelectorAll("a.scan-ver[data-version-id]");
+      var pending = 0;
+      var any = false;
+      function finishOne() {
+        pending--;
+        if (pending <= 0 && job === IMAGE_JOB) {
+          els.result.setAttribute("data-scan-images", "done");
+          var credit = $("scan-credit");
+          if (credit) credit.hidden = !els.result.querySelector("a.scan-ver img");
+        }
+      }
+      for (var i = 0; i < links.length; i++) {
+        (function (link) {
+          var vid = link.getAttribute("data-version-id");
+          var rec = resolveVersion(code, vid, sw, map, pairs, pageHtml);
+          var art = link.querySelector("[data-scan-art]");
+          if (!rec || !art) return;
+          any = true;
+          pending++;
+          var img = document.createElement("img");
+          img.alt = "";
+          img.setAttribute("data-scan-entry", rec.entry_id);
+          var settled = false;
+          function settle(ok) {
+            if (settled) return;
+            settled = true;
+            if (!ok && img.parentNode) img.parentNode.removeChild(img);
+            finishOne();
+          }
+          img.onload = function () { settle(img.naturalWidth > 0); };
+          img.onerror = function () { settle(false); };
+          img.src = "../" + rec.src;
+          art.appendChild(img);
+          if (img.complete) settle(img.naturalWidth > 0);
+        })(links[i]);
+      }
+      if (!any) {
+        els.result.setAttribute("data-scan-images", "done");
+        var credit0 = $("scan-credit");
+        if (credit0) credit0.hidden = true;
+      } else if (pending <= 0) {
+        els.result.setAttribute("data-scan-images", "done");
+      }
+    }).catch(function () {
+      if (job !== IMAGE_JOB) return;
+      els.result.setAttribute("data-scan-images", "done");
+    });
+  }
+
+  function versionItemHtml(code, entry, row, matchNote, unique) {
+    var vid = row[0];
+    var href = "../card/" + code.toLowerCase() + "/#p-" + vid;
+    var name = row[1] || code;
+    var html = "<li><a class=\"scan-ver" + (unique ? " is-match" : "") + "\" href=\"" + escapeHtml(href) + "\" data-version-id=\"" + escapeHtml(vid) + "\" data-scan-code=\"" + escapeHtml(code) + "\">";
+    html += "<span class=\"scan-ver-art\" data-scan-art=\"" + escapeHtml(vid) + "\"></span>";
+    html += "<span class=\"scan-ver-text\"><span class=\"scan-ver-name\">" + escapeHtml(name) + "</span>";
+    if (row[2]) html += "<span class=\"scan-ver-sub\">" + escapeHtml(row[2]) + "</span>";
+    if (row[3]) html += "<span class=\"scan-ver-sub\">PSA label: " + escapeHtml(row[3]) + "</span>";
+    if (versionNeedsEntry(entry[1], row) && row[4]) html += "<span class=\"scan-ver-sub\">Card page entry " + escapeHtml(row[4]) + "</span>";
+    if (unique) {
+      html += "<span class=\"scan-ver-match\">Your version</span>";
+      html += "<span class=\"scan-ver-match\">Matches the PSA label</span>";
+    } else if (matchNote) {
+      html += "<span class=\"scan-ver-match\">" + escapeHtml(matchNote) + "</span>";
+    }
+    html += "<span class=\"scan-ver-open\">Open card page and listings</span></span></a></li>";
+    return html;
+  }
+
+  function orderedRows(rows, matchVid, matchVids) {
+    var front = [];
+    var rest = [];
+    var i;
+    if (matchVid) {
+      for (i = 0; i < rows.length; i++) {
+        if (rows[i][0] === matchVid) front.push(rows[i]);
+        else rest.push(rows[i]);
+      }
+      return front.concat(rest);
+    }
+    if (matchVids && matchVids.length > 1) {
+      for (i = 0; i < rows.length; i++) {
+        if (matchVids.indexOf(rows[i][0]) >= 0) front.push(rows[i]);
+        else rest.push(rows[i]);
+      }
+      return { group: front, other: rest };
+    }
+    return rows.slice();
+  }
+
+  function renderVersions(code, source, match) {
+    var entry = indexData.codes[code];
+    if (!entry) return;
+    match = match || {};
+    var matchVid = match.vid || "";
+    var matchVids = match.vids || [];
+    var name = entry[0];
+    var rows = entry[1].slice();
+    var pickOnly = !!match.pickOnly;
+    if (pickOnly) {
+      matchVid = "";
+      matchVids = [];
+    }
+    var html = "<div class=\"scan-summary" + (previewUrl ? "" : " is-text") + "\">";
+    if (previewUrl) html += "<img src=\"" + escapeHtml(previewUrl) + "\" alt=\"\">";
+    html += "<div><p class=\"scan-kicker\">" + (source === "manual" ? "Card number" : "Card number read") + "</p>";
+    html += "<h2 class=\"scan-card-name\" tabindex=\"-1\">" + escapeHtml(name) + "</h2>";
+    html += "<p class=\"scan-card-code\">" + escapeHtml(code) + "</p></div></div>";
+    if (pickOnly) html += "<p class=\"scan-pick-note\">Card number read: " + escapeHtml(code) + " — pick your card</p>";
+    hideManual();
+    if (els.retry) els.retry.hidden = true;
+    var i;
+    if (match.lang === "JP") {
+      matchVid = "";
+      matchVids = [];
+      html += "<div class=\"scan-jp\"><p class=\"scan-kicker\">Japanese card</p>";
+      html += "<p>This PSA label is Japanese. The versions listed here are the English catalog entries, so no English version is selected.</p>";
+      html += "<a class=\"scan-btn scan-primary\" href=\"../japanese/\">See Japanese PSA 10 listings</a></div>";
+    }
+    var grouped = !matchVid && matchVids.length > 1;
+    if (grouped) {
+      var split = orderedRows(rows, "", matchVids);
+      html += "<div class=\"scan-choose-head\"><h2>The PSA label points to these versions</h2><span class=\"scan-count\">" + split.group.length + " versions</span></div>";
+      html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p>";
+      html += "<ul class=\"scan-vers\">";
+      for (i = 0; i < split.group.length; i++) html += versionItemHtml(code, entry, split.group[i], "", false);
+      html += "</ul>";
+      if (split.other.length) {
+        html += "<div class=\"scan-choose-head\"><h2>Other versions</h2><span class=\"scan-count\">" + split.other.length + " versions</span></div>";
+        html += "<ul class=\"scan-vers\">";
+        for (i = 0; i < split.other.length; i++) html += versionItemHtml(code, entry, split.other[i], "", false);
+        html += "</ul>";
+      }
+    } else {
+      var shown = orderedRows(rows, matchVid, []);
+      var count = shown.length;
+      if (count === 1) html += "<div class=\"scan-choose-head\"><h2>Your card</h2><span class=\"scan-count\">1 version</span></div>";
+      else html += "<div class=\"scan-choose-head\"><h2>Choose your version</h2><span class=\"scan-count\">" + count + " versions</span></div>";
+      html += "<p class=\"scan-check\">" + CHECK_NOTE + "</p>";
+      html += "<ul class=\"scan-vers\">";
+      for (i = 0; i < shown.length; i++) html += versionItemHtml(code, entry, shown[i], "", !!(matchVid && shown[i][0] === matchVid));
+      html += "</ul>";
+    }
+    html += "<p class=\"scan-credit\" id=\"scan-credit\" hidden>Card images © Bandai Namco / One Piece Card Game</p>";
+    html += afterHtml();
+    els.result.innerHTML = html;
+    els.result.hidden = false;
+    els.result.setAttribute("data-codes", code);
+    els.result.setAttribute("data-scan-images", "loading");
+    if (matchVid) els.result.setAttribute("data-matched-vid", matchVid);
+    else els.result.removeAttribute("data-matched-vid");
+    if (matchVids.length) els.result.setAttribute("data-label-vids", matchVids.join(","));
+    else els.result.removeAttribute("data-label-vids");
+    if (match.lang) els.result.setAttribute("data-label-lang", match.lang);
+    else els.result.removeAttribute("data-label-lang");
+    setPageState("result");
+    var title = els.result.querySelector(".scan-card-name");
+    if (title) title.focus();
+    bindResult();
+    IMAGE_JOB++;
+    paintImages(code, IMAGE_JOB);
+  }
+
+  function missButton(id, label, cls) {
+    return "<button type=\"button\" class=\"" + cls + "\" id=\"" + id + "\">" + label + "</button>";
+  }
+
+  function renderMiss(kind) {
+    MISS_KIND = kind || "miss";
+    var html = "";
+    if (kind === "load") {
+      html += "<h2 tabindex=\"-1\">The reader could not load.</h2><p>Check your connection and try again, or type the card number.</p>";
+    } else if (kind === "unknown") {
+      html += "<h2 tabindex=\"-1\">No card with that number was found. Check the number and try again.</h2>";
+    } else {
+      html += "<div class=\"scan-summary" + (previewUrl ? "" : " is-text") + "\">";
+      if (previewUrl) html += "<img src=\"" + escapeHtml(previewUrl) + "\" alt=\"\">";
+      html += "<h2 tabindex=\"-1\">No card number was read.</h2></div>";
+      if (CARD_MODE === "psa") {
+        html += "<p>Photograph the PSA label again. Include the card number and version name, and tilt the slab to reduce glare.</p>";
+        html += "<div class=\"scan-miss-actions\">";
+        html += missButton("scan-psa-again", "Photograph PSA label", "scan-btn scan-primary");
+        html += missButton("scan-psa-choose", "Choose a photo", "scan-btn");
+        html += "</div>";
+      } else if (CLOSEUP_USED) {
+        html += "<p>The close-up could not be read. Try again with more light, or type the card number.</p>";
+        html += "<p class=\"scan-zoom-line\"><strong>Zoom in on the card number (bottom right)</strong></p>";
+        html += "<p>" + HINT_BOTTOM + "</p>";
+        html += "<div class=\"scan-miss-actions\">";
+        html += missButton("scan-close-take", "Take a close-up photo", "scan-btn scan-primary");
+        html += missButton("scan-close-choose", "Choose a close-up photo", "scan-btn");
+        html += "</div>";
+      } else {
+        html += "<p class=\"scan-zoom-line\"><strong>Zoom in on the card number (bottom right)</strong></p>";
+        html += "<p>" + HINT_BOTTOM + "</p>";
+        html += "<div class=\"scan-miss-actions\">";
+        html += missButton("scan-close-take", "Take a close-up photo", "scan-btn scan-primary");
+        html += missButton("scan-close-choose", "Choose a close-up photo", "scan-btn");
+        html += "</div>";
+      }
+    }
+    html += afterHtml();
+    els.result.innerHTML = html;
+    els.result.hidden = false;
+    els.result.setAttribute("data-codes", "");
+    els.result.removeAttribute("data-matched-vid");
+    els.result.removeAttribute("data-label-vids");
+    els.result.removeAttribute("data-label-lang");
+    els.result.removeAttribute("data-scan-images");
+    if (kind === "unknown") {
+      if (els.manualError) {
+        els.manualError.hidden = false;
+        els.manualError.textContent = "No card with that number was found. Check the number and try again.";
+      }
+      if (els.manualInput) els.manualInput.setAttribute("aria-invalid", "true");
+      els.manual.hidden = false;
+      if (els.retry) els.retry.hidden = false;
+    } else if (kind === "load") {
+      showManual(false);
+      if (els.retry) els.retry.hidden = true;
+    } else {
+      showManual(false);
+      if (els.retry) els.retry.hidden = false;
+      var retryTitle = els.retry ? els.retry.querySelector("h2") : null;
+      if (retryTitle) retryTitle.textContent = CARD_MODE === "psa" ? "Photograph the PSA label" : "Try another photo";
+      var retryCam = $("scan-retry-camera");
+      if (retryCam) retryCam.textContent = CARD_MODE === "psa" ? "Photograph PSA label" : "Retake whole card";
+    }
+    setPageState("miss");
+    bindMissActions();
+    var title = els.result.querySelector("h2");
+    if (title) title.focus();
+    bindResult();
+  }
+
+  function bindMissActions() {
+    var closeTake = $("scan-close-take");
+    var closeChoose = $("scan-close-choose");
+    var psaAgain = $("scan-psa-again");
+    var psaChoose = $("scan-psa-choose");
+    if (closeTake) closeTake.addEventListener("click", function () { requestShot("closeup", closeTake); });
+    if (closeChoose) closeChoose.addEventListener("click", function () { openAlbum("closeup"); });
+    if (psaAgain) psaAgain.addEventListener("click", function () { requestShot("whole", psaAgain); });
+    if (psaChoose) psaChoose.addEventListener("click", function () { openAlbum("whole"); });
+  }
+
+  function bindScanUi() {
+    var take = $("scan-take");
+    var choose = $("scan-choose");
+    var rawBtn = $("scan-mode-raw");
+    var psaBtn = $("scan-mode-psa");
+    if (take) take.addEventListener("click", function () { requestShot("whole", take); });
+    if (choose) choose.addEventListener("click", function () { openAlbum("whole"); });
+    if (rawBtn) rawBtn.addEventListener("click", function () { setCardMode("raw"); });
+    if (psaBtn) psaBtn.addEventListener("click", function () { setCardMode("psa"); });
+    var camRaw = $("scan-cam-raw");
+    var camPsa = $("scan-cam-psa");
+    if (camRaw) camRaw.addEventListener("click", function () { setCardMode("raw"); });
+    if (camPsa) camPsa.addEventListener("click", function () { setCardMode("psa"); });
+    var closeBtn = $("scan-cam-close");
+    var cap = $("scan-cam-capture");
+    var phone = $("scan-cam-phone");
+    var camChoose = $("scan-cam-choose");
+    if (closeBtn) closeBtn.addEventListener("click", function () { closeCamera(true); });
+    if (cap) cap.addEventListener("click", captureCamera);
+    if (phone) phone.addEventListener("click", function () {
+      var kind = CAM_KIND;
+      closeCamera(false);
+      openSystemCamera(kind);
+    });
+    if (camChoose) camChoose.addEventListener("click", function () {
+      var kind = CAM_KIND;
+      closeCamera(false);
+      openAlbum(kind);
+    });
+    var usePhone = $("scan-use-phone");
+    var fallbackChoose = $("scan-fallback-choose");
+    if (usePhone) usePhone.addEventListener("click", function () { openSystemCamera(CAM_KIND === "closeup" ? "closeup" : "whole"); });
+    if (fallbackChoose) fallbackChoose.addEventListener("click", function () { openAlbum(CAM_KIND === "closeup" ? "closeup" : "whole"); });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && camIsOpen()) {
+        ev.preventDefault();
+        closeCamera(true);
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden" && camIsOpen()) closeCamera(false);
+    });
+    window.addEventListener("pagehide", function () { if (camIsOpen()) closeCamera(false); });
+    window.addEventListener("resize", function () { if (camIsOpen()) layoutViewfinder(); });
+    setCardMode("raw");
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
